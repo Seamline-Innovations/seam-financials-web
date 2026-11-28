@@ -103,18 +103,47 @@
         window.scrollTo(0, 1);
       });
     </script>
-
-    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
     <mifosx-web-app>
-      <div class="loader-wrapper">
-        <lottie-player
-          class="lottie-spinner"
-          src="assets/loading_animation.json"
-          background="transparent"
-          speed="1"
-          loop
-          autoplay
-        ></lottie-player>
+      <div class="loader-wrapper" role="status" aria-label="Loading Seam Financials">
+        <svg class="seam-loader" viewBox="0 0 64 64" width="120" height="120" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="15" fill="#82176d" />
+          <rect class="bar b1" x="14" y="34" width="9" height="15" rx="2.2" fill="#fff" />
+          <rect class="bar b2" x="27.5" y="26" width="9" height="23" rx="2.2" fill="#fff" />
+          <rect class="bar b3" x="41" y="17" width="9" height="32" rx="2.2" fill="#fff" />
+          <path d="M13 54.5H51" stroke="#f59a7f" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 2.8" />
+        </svg>
+        <style>
+          .seam-loader .bar {
+            transform-box: fill-box;
+            transform-origin: bottom;
+            animation: seam-rise 2s ease-in-out infinite;
+          }
+          .seam-loader .b2 {
+            animation-delay: 0.17s;
+          }
+          .seam-loader .b3 {
+            animation-delay: 0.33s;
+          }
+          @keyframes seam-rise {
+            0%,
+            8% {
+              transform: scaleY(0);
+            }
+            30%,
+            76% {
+              transform: scaleY(1);
+            }
+            90%,
+            100% {
+              transform: scaleY(0);
+            }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .seam-loader .bar {
+              animation: none;
+            }
+          }
+        </style>
       </div>
     </mifosx-web-app>
   </body>

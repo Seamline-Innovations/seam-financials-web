@@ -145,6 +145,82 @@ def rebrand_images() -> None:
     render("mark.svg", "src/favicon.ico", 32)  # upstream's favicon.ico is a PNG too
 
 
+# ---- Loaders: the Mifos Lottie animation becomes the Seam Financials mark (bars rising in turn over the seam line).
+PLUM = [0x82 / 255, 0x17 / 255, 0x6D / 255, 1]
+SEAM_ORANGE = [0xF5 / 255, 0x9A / 255, 0x7F / 255, 1]
+WHITE = [1, 1, 1, 1]
+FRAMES = 120  # 2 seconds at 60 fps
+
+
+def _static(v):
+    return {"a": 0, "k": v}
+
+
+def _rect_layer(ind, name, size, centre, radius, colour, position, scale=None):
+    """A shape layer holding one rounded rectangle; the layer's anchor is its own origin at `position`."""
+    return {
+        "ddd": 0, "ind": ind, "ty": 4, "nm": name, "sr": 1, "ao": 0, "ip": 0, "op": FRAMES, "st": 0, "bm": 0,
+        "ks": {"o": _static(100), "r": _static(0), "p": _static(position + [0]), "a": _static([0, 0, 0]),
+               "s": scale or _static([100, 100, 100])},
+        "shapes": [{"ty": "gr", "nm": name, "it": [
+            {"ty": "rc", "d": 1, "s": _static(size), "p": _static(centre), "r": _static(radius)},
+            {"ty": "fl", "c": _static(colour), "o": _static(100), "r": 1},
+            {"ty": "tr", "p": _static([0, 0]), "a": _static([0, 0]), "s": _static([100, 100]), "r": _static(0), "o": _static(100)},
+        ]}],
+    }
+
+
+def _rise(delay):
+    """Bar height 0 -> full (eased), hold, then back to 0 before the loop restarts."""
+    ease_in = {"x": [0.2, 0.2, 0.2], "y": [1, 1, 1]}
+    ease_out = {"x": [0.6, 0.6, 0.6], "y": [0, 0, 0]}
+    keys = [(0, 0), (delay, 0), (delay + 22, 100), (92, 100), (108, 0), (FRAMES, 0)]
+    return {"a": 1, "k": [{"t": t, "s": [100, h, 100], "i": ease_in, "o": ease_out} for t, h in keys[:-1]] + [{"t": keys[-1][0], "s": [100, 0, 100]}]}
+
+
+def loader_animation() -> dict:
+    # The 64-unit mark from seam/brand/mark.svg, drawn 2.5x on a 160 canvas.
+    k = 2.5
+    bars = [(14, 34, "bar 1", 0), (27.5, 26, "bar 2", 10), (41, 17, "bar 3", 20)]  # x, top, name, delay (frames)
+    layers = []
+    for i, (x, top, name, delay) in enumerate(bars, start=1):
+        w, h = 9 * k, (49 - top) * k
+        layers.append(_rect_layer(i, name, [w, h], [0, -h / 2], 2.2 * k, WHITE, [(x + 4.5) * k, 49 * k], _rise(delay)))
+    for j in range(7):  # the dashed seam line
+        cx = (13 + 1.5 + j * 5.8) * k
+        layers.append(_rect_layer(10 + j, f"seam {j + 1}", [3 * k, 2.4 * k], [0, 0], 1.2 * k, SEAM_ORANGE, [cx, 54.5 * k]))
+    layers.append(_rect_layer(30, "tile", [60 * k, 60 * k], [0, 0], 15 * k, PLUM, [32 * k, 32 * k]))
+    return {"v": "5.7.4", "fr": 60, "ip": 0, "op": FRAMES, "w": 160, "h": 160, "nm": f"{NAME} loader", "ddd": 0, "assets": [], "layers": layers}
+
+
+INDEX_LOADER = """<div class="loader-wrapper" role="status" aria-label="Loading Seam Financials">
+        <svg class="seam-loader" viewBox="0 0 64 64" width="120" height="120" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="15" fill="#82176d" />
+          <rect class="bar b1" x="14" y="34" width="9" height="15" rx="2.2" fill="#fff" />
+          <rect class="bar b2" x="27.5" y="26" width="9" height="23" rx="2.2" fill="#fff" />
+          <rect class="bar b3" x="41" y="17" width="9" height="32" rx="2.2" fill="#fff" />
+          <path d="M13 54.5H51" stroke="#f59a7f" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 2.8" />
+        </svg>
+        <style>
+          .seam-loader .bar { transform-box: fill-box; transform-origin: bottom; animation: seam-rise 2s ease-in-out infinite; }
+          .seam-loader .b2 { animation-delay: 0.17s; }
+          .seam-loader .b3 { animation-delay: 0.33s; }
+          @keyframes seam-rise { 0%, 8% { transform: scaleY(0); } 30%, 76% { transform: scaleY(1); } 90%, 100% { transform: scaleY(0); } }
+          @media (prefers-reduced-motion: reduce) { .seam-loader .bar { animation: none; } }
+        </style>
+      </div>"""
+
+
+def rebrand_loaders() -> None:
+    (ROOT / "src/assets/loading_animation.json").write_text(json.dumps(loader_animation(), separators=(",", ":")) + "\n", encoding="utf-8")
+    index = ROOT / "src/index.html"
+    raw = index.read_text(encoding="utf-8")
+    out = re.sub(r'\s*<script src="https://unpkg\.com/@lottiefiles/lottie-player@[^"]*"></script>', "", raw)
+    out = re.sub(r'<div class="loader-wrapper">\s*<lottie-player.*?</lottie-player>\s*</div>', INDEX_LOADER, out, flags=re.DOTALL)
+    if out != raw:
+        index.write_text(out, encoding="utf-8")
+
+
 def format_changed() -> None:
     """Keeps the repository's Prettier rules (its pre-commit hook checks them)."""
     changed = subprocess.run(["git", "diff", "--name-only"], cwd=ROOT, check=True, capture_output=True, text=True).stdout.split()
@@ -159,8 +235,9 @@ def main() -> None:
     rebrand_manifest()
     rebrand_templates()
     rebrand_images()
+    rebrand_loaders()
     format_changed()
-    print(f"Rebranded to {NAME}: {n} translated strings, colours, manifest, receipt, images.")
+    print(f"Rebranded to {NAME}: {n} translated strings, colours, manifest, receipt, images, loaders.")
 
 
 if __name__ == "__main__":
