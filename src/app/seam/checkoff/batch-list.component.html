@@ -1,0 +1,79 @@
+<div class="page-head">
+  <div>
+    <a mat-button routerLink="/sacco/checkoff"><mat-icon>arrow_back</mat-icon> Check-off</a>
+    <h1>Remittances</h1>
+    <p>Every check-off file received from employers, with what was posted and what is still to resolve.</p>
+  </div>
+  <div class="actions">
+    <a mat-flat-button color="primary" routerLink="/sacco/checkoff/upload"
+      ><mat-icon>upload_file</mat-icon> Upload remittance</a
+    >
+  </div>
+</div>
+
+<div class="pickers">
+  <mat-form-field appearance="outline">
+    <mat-label>Employer</mat-label>
+    <mat-select [(ngModel)]="employerId" (selectionChange)="load()">
+      <mat-option [value]="0">All employers</mat-option>
+      @for (e of employers(); track e.id) {
+        <mat-option [value]="e.id">{{ e.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading remittances"></mat-progress-bar>
+} @else if (error()) {
+  <mat-card class="state error" role="alert">
+    <mat-icon>error_outline</mat-icon>
+    <h2>The remittances could not be loaded</h2>
+    <p>{{ error() }}</p>
+    <button mat-stroked-button (click)="load()"><mat-icon>refresh</mat-icon> Try again</button>
+  </mat-card>
+} @else if (batches().length === 0) {
+  <mat-card class="state">
+    <mat-icon>inbox</mat-icon>
+    <h2>No remittances yet</h2>
+    <p>When an employer sends money and its file, upload the file here to match it to members and post it.</p>
+    <a mat-stroked-button routerLink="/sacco/checkoff/upload"><mat-icon>upload_file</mat-icon> Upload remittance</a>
+  </mat-card>
+} @else {
+  <div class="cards">
+    @for (b of batches(); track b.id) {
+      <a class="batch" [routerLink]="['/sacco/checkoff/batches', b.id]">
+        <mat-card class="batch-card">
+          <div class="top">
+            <div class="title">
+              <strong>{{ b.employerName }}</strong>
+              <span class="muted small">{{ b.monthName }} · {{ b.reference }}</span>
+            </div>
+            <mifosx-seam-status-chip
+              [label]="batchStatus(b.status)[0]"
+              [tone]="batchStatus(b.status)[1]"
+            ></mifosx-seam-status-chip>
+          </div>
+          <div class="figures">
+            <div>
+              <span class="muted small">Received</span><span class="num">{{ b.remitted | number: '1.2-2' }}</span>
+            </div>
+            <div>
+              <span class="muted small">Posted</span><span class="num">{{ b.posted | number: '1.2-2' }}</span>
+            </div>
+            <div>
+              <span class="muted small">Unallocated</span><span class="num">{{ b.unallocated | number: '1.2-2' }}</span>
+            </div>
+          </div>
+          <div class="muted small">
+            {{ b.lines }} lines · received {{ b.remittanceDate | date: 'd MMM yyyy' }} · uploaded
+            {{ b.uploadedAt | date: 'd MMM, HH:mm' }} by {{ b.uploadedBy }}
+            @if (b.failed > 0) {
+              · <strong>{{ b.failed }} failed</strong>
+            }
+          </div>
+        </mat-card>
+      </a>
+    }
+  </div>
+}

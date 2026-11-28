@@ -1,0 +1,174 @@
+/** Copyright (c) Seamline Innovations Ltd. Seam Financials. */
+
+.filters {
+  display: block;
+  margin: 12px 0;
+}
+
+.list {
+  padding: 0;
+  overflow: hidden;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 56px minmax(160px, 2fr) 110px 110px 190px 150px 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+
+  &.head {
+    border-top: none;
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0.75;
+  }
+
+  &.open {
+    background: color-mix(in srgb, currentColor 4%, transparent);
+  }
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.cell-label {
+  display: none;
+}
+
+.toggle {
+  text-align: right;
+}
+
+.problem,
+.details {
+  grid-column: 1 / -1;
+}
+
+.problem,
+.problem-inline {
+  color: #c62828;
+  font-size: 13px;
+}
+
+:host-context(.dark-theme) .problem,
+:host-context(.dark-theme) .problem-inline,
+:host-context(.dark-theme) .negative {
+  color: #ef9a9a;
+}
+
+.negative {
+  color: #c62828;
+}
+
+.details {
+  padding: 4px 0 8px;
+  overflow-x: auto;
+
+  h3 {
+    font-size: 13px;
+    font-weight: 500;
+    margin: 12px 0 4px;
+  }
+}
+
+table.mini,
+table.rec {
+  border-collapse: collapse;
+  width: 100%;
+
+  th,
+  td {
+    padding: 6px 8px;
+    text-align: left;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+    vertical-align: top;
+  }
+
+  th {
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0.75;
+    white-space: nowrap;
+  }
+}
+
+table.rec {
+  min-width: 860px;
+
+  tfoot td {
+    font-weight: 600;
+    border-bottom: none;
+  }
+}
+
+.rec-actions {
+  margin: 12px 0 4px;
+}
+
+h3.section {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 24px 0 4px;
+}
+
+@media (max-width: 899px) {
+  .row {
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas:
+      'who who toggle'
+      'demanded remitted remitted'
+      'match posting posting';
+    row-gap: 6px;
+
+    &.head {
+      display: none;
+    }
+
+    .line-no {
+      display: none;
+    }
+
+    .who {
+      grid-area: who;
+    }
+
+    .toggle {
+      grid-area: toggle;
+    }
+
+    > :nth-child(3) {
+      grid-area: demanded;
+      text-align: left !important;
+    }
+
+    > :nth-child(4) {
+      grid-area: remitted;
+    }
+
+    > :nth-child(5) {
+      grid-area: match;
+    }
+
+    > :nth-child(6) {
+      grid-area: posting;
+      text-align: right;
+    }
+  }
+
+  .cell-label {
+    display: inline;
+    font-size: 12px;
+    opacity: 0.7;
+    margin-right: 6px;
+  }
+}

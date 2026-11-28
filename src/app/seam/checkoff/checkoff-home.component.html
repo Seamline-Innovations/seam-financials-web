@@ -1,0 +1,82 @@
+<div class="page-head">
+  <div>
+    <h1>Check-off</h1>
+    <p>
+      Employers deduct members' loan repayments, shares and deposits from salaries and send the money to the SACCO. Send
+      each employer its demand schedule, then upload what they remit and post it to members' accounts.
+    </p>
+  </div>
+  <div class="actions">
+    <a mat-stroked-button routerLink="batches"><mat-icon>history</mat-icon> All remittances</a>
+    <a mat-flat-button color="primary" routerLink="upload"><mat-icon>upload_file</mat-icon> Upload remittance</a>
+  </div>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading employers"></mat-progress-bar>
+  <div class="grid" aria-hidden="true">
+    @for (i of [1, 2, 3]; track i) {
+      <mat-card class="employer skeleton"
+        ><div class="bar wide"></div>
+        <div class="bar"></div>
+        <div class="bar"></div
+      ></mat-card>
+    }
+  </div>
+} @else if (error()) {
+  <mat-card class="state error" role="alert">
+    <mat-icon>error_outline</mat-icon>
+    <h2>The employers could not be loaded</h2>
+    <p>{{ error() }}</p>
+    <button mat-stroked-button (click)="load()"><mat-icon>refresh</mat-icon> Try again</button>
+  </mat-card>
+} @else if (employers().length === 0) {
+  <mat-card class="state">
+    <mat-icon>business</mat-icon>
+    <h2>No employers yet</h2>
+    <p>
+      Employers are kept in Fineract as values of the <strong>Employer</strong> code (Admin → System → Manage codes),
+      with the employer's check-off code in the description. Members are put on check-off from their Employment details.
+    </p>
+  </mat-card>
+} @else {
+  <p class="muted summary">{{ employers().length }} employers · {{ totalMembers }} members on check-off</p>
+  <div class="grid">
+    @for (e of employers(); track e.id) {
+      <mat-card class="employer">
+        <div class="employer-head">
+          <div class="employer-name">
+            <h2>{{ e.name }}</h2>
+            <span class="muted small">{{ e.code || 'No check-off code' }}{{ e.active ? '' : ' · inactive' }}</span>
+          </div>
+          <div class="members">
+            <span class="count">{{ e.members }}</span>
+            <span class="muted small">members</span>
+          </div>
+        </div>
+        <div class="last">
+          <span class="muted small">Last remittance</span>
+          @if (e.lastBatch; as last) {
+            <a class="last-link" [routerLink]="['batches', last.id]">
+              <span>{{ last.monthName }}</span>
+              <mifosx-seam-status-chip
+                [label]="batchStatus(last.status)[0]"
+                [tone]="batchStatus(last.status)[1]"
+              ></mifosx-seam-status-chip>
+            </a>
+          } @else {
+            <span>None received yet</span>
+          }
+        </div>
+        <div class="card-actions">
+          <a mat-stroked-button [routerLink]="['employers', e.id]" [queryParams]="{ month: month }">
+            <mat-icon>receipt_long</mat-icon> Demand schedule
+          </a>
+          <a mat-button color="primary" routerLink="upload" [queryParams]="{ employerId: e.id, month: month }">
+            <mat-icon>upload_file</mat-icon> Upload
+          </a>
+        </div>
+      </mat-card>
+    }
+  </div>
+}
