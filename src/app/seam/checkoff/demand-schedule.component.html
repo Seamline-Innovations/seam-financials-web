@@ -1,0 +1,165 @@
+<div class="page-head">
+  <div>
+    <a mat-button routerLink="/sacco/checkoff"><mat-icon>arrow_back</mat-icon> Check-off</a>
+    <h1>Demand schedule</h1>
+    <p>
+      What each member's employer should deduct from salary this month: loan instalments, arrears, shares and BOSA
+      deposits.
+    </p>
+  </div>
+</div>
+
+<div class="pickers">
+  <mat-form-field appearance="outline">
+    <mat-label>Employer</mat-label>
+    <mat-select [(ngModel)]="employerId" (selectionChange)="choose()">
+      @for (e of employers(); track e.id) {
+        <mat-option [value]="e.id">{{ e.name }}{{ e.code ? ' (' + e.code + ')' : '' }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>Month</mat-label>
+    <mat-select [(ngModel)]="month" (selectionChange)="choose()">
+      @for (m of months; track m.value) {
+        <mat-option [value]="m.value">{{ m.label }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Building the schedule"></mat-progress-bar>
+  <p class="muted">Reading members' loans, shares and deposits from Fineract…</p>
+} @else if (error()) {
+  <mat-card class="state error" role="alert">
+    <mat-icon>error_outline</mat-icon>
+    <h2>The schedule could not be built</h2>
+    <p>{{ error() }}</p>
+    <button mat-stroked-button (click)="load()"><mat-icon>refresh</mat-icon> Try again</button>
+  </mat-card>
+} @else if (schedule(); as s) {
+  <div class="actions" style="margin-bottom: 8px">
+    <button mat-flat-button color="primary" (click)="download()" [disabled]="busy() !== null || s.lines.length === 0">
+      <mat-icon>download</mat-icon> {{ busy() === 'download' ? 'Preparing…' : 'Download Excel' }}
+    </button>
+    <a
+      mat-stroked-button
+      routerLink="/sacco/checkoff/upload"
+      [queryParams]="{ employerId: s.employerId, month: s.month }"
+    >
+      <mat-icon>upload_file</mat-icon> Upload remittance
+    </a>
+    <button mat-button (click)="refresh()" [disabled]="busy() !== null">
+      <mat-icon>sync</mat-icon> {{ busy() === 'refresh' ? 'Rebuilding…' : 'Rebuild from Fineract' }}
+    </button>
+  </div>
+  <p class="muted small">
+    {{ s.employerName }} · {{ s.monthName }} · made {{ s.generatedAt | date: 'd MMM yyyy, HH:mm' }} by
+    {{ s.generatedBy }}. The schedule is kept as made, so the employer's remittance is checked against exactly what was
+    asked for.
+  </p>
+
+  <div class="tiles">
+    <mat-card class="tile"
+      ><div class="tile-label">Members</div>
+      <div class="tile-value">{{ s.totals.members }}</div></mat-card
+    >
+    <mat-card class="tile"
+      ><div class="tile-label">Total to deduct</div>
+      <div class="tile-value">KES {{ s.totals.total | number: '1.2-2' }}</div></mat-card
+    >
+    <mat-card class="tile"
+      ><div class="tile-label">Loans</div>
+      <div class="tile-value">{{ s.totals.loanInstalments + s.totals.loanArrears | number: '1.2-2' }}</div>
+      <div class="tile-sub">of which arrears {{ s.totals.loanArrears | number: '1.2-2' }}</div></mat-card
+    >
+    <mat-card class="tile"
+      ><div class="tile-label">Shares</div>
+      <div class="tile-value">{{ s.totals.shares | number: '1.2-2' }}</div></mat-card
+    >
+    <mat-card class="tile"
+      ><div class="tile-label">BOSA deposits</div>
+      <div class="tile-value">{{ s.totals.deposit | number: '1.2-2' }}</div></mat-card
+    >
+  </div>
+
+  @if (s.lines.length === 0) {
+    <mat-card class="state">
+      <mat-icon>group_off</mat-icon>
+      <h2>No members on check-off with this employer</h2>
+      <p>
+        Put members on check-off by filling in their Employment details (employer, payroll number, monthly deposit and
+        shares).
+      </p>
+    </mat-card>
+  } @else {
+    <mat-card class="table-wrap">
+      <table mat-table [dataSource]="s.lines" aria-label="Demand schedule">
+        <ng-container matColumnDef="payroll">
+          <th mat-header-cell *matHeaderCellDef>Payroll no</th>
+          <td mat-cell *matCellDef="let l">{{ l.payrollNumber }}</td>
+          <td mat-footer-cell *matFooterCellDef>Total</td>
+        </ng-container>
+        <ng-container matColumnDef="member">
+          <th mat-header-cell *matHeaderCellDef>Member no</th>
+          <td mat-cell *matCellDef="let l">{{ l.memberNumber }}</td>
+          <td mat-footer-cell *matFooterCellDef></td>
+        </ng-container>
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Name</th>
+          <td mat-cell *matCellDef="let l">
+            {{ l.memberName }}
+            @if (l.noDepositAccount) {
+              <mat-icon
+                class="small"
+                matTooltip="No active BOSA deposit account: the deposit cannot be posted"
+                aria-label="No deposit account"
+                >warning_amber</mat-icon
+              >
+            }
+          </td>
+          <td mat-footer-cell *matFooterCellDef>{{ s.totals.members }} members</td>
+        </ng-container>
+        <ng-container matColumnDef="deposit">
+          <th mat-header-cell *matHeaderCellDef class="num">BOSA deposit</th>
+          <td mat-cell *matCellDef="let l" class="num">{{ l.deposit | number: '1.2-2' }}</td>
+          <td mat-footer-cell *matFooterCellDef class="num">{{ s.totals.deposit | number: '1.2-2' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="shares">
+          <th mat-header-cell *matHeaderCellDef class="num">Shares</th>
+          <td mat-cell *matCellDef="let l" class="num">{{ l.shares | number: '1.2-2' }}</td>
+          <td mat-footer-cell *matFooterCellDef class="num">{{ s.totals.shares | number: '1.2-2' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="instalments">
+          <th mat-header-cell *matHeaderCellDef class="num">Loan instalments</th>
+          <td mat-cell *matCellDef="let l" class="num" [matTooltip]="loansTooltip(l)" matTooltipClass="multiline">
+            {{ l.loanInstalments | number: '1.2-2' }}
+          </td>
+          <td mat-footer-cell *matFooterCellDef class="num">{{ s.totals.loanInstalments | number: '1.2-2' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="arrears">
+          <th mat-header-cell *matHeaderCellDef class="num">Arrears</th>
+          <td mat-cell *matCellDef="let l" class="num">{{ l.loanArrears | number: '1.2-2' }}</td>
+          <td mat-footer-cell *matFooterCellDef class="num">{{ s.totals.loanArrears | number: '1.2-2' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="total">
+          <th mat-header-cell *matHeaderCellDef class="num">Total</th>
+          <td mat-cell *matCellDef="let l" class="num">
+            <strong>{{ l.total | number: '1.2-2' }}</strong>
+          </td>
+          <td mat-footer-cell *matFooterCellDef class="num">{{ s.totals.total | number: '1.2-2' }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        <tr mat-footer-row *matFooterRowDef="columns" class="total-row"></tr>
+      </table>
+    </mat-card>
+  }
+} @else {
+  <mat-card class="state">
+    <mat-icon>business</mat-icon>
+    <h2>Choose an employer</h2>
+    <p>Pick the employer and the month to see what their members' salaries should be deducted.</p>
+  </mat-card>
+}

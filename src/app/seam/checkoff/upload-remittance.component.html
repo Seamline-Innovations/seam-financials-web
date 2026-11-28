@@ -1,0 +1,99 @@
+<div class="page-head">
+  <div>
+    <a mat-button routerLink="/sacco/checkoff"><mat-icon>arrow_back</mat-icon> Check-off</a>
+    <h1>Upload a remittance</h1>
+    <p>
+      The employer's file needs a payroll number column and an amount column. The demand schedule you sent, with "Amount
+      deducted" filled in, works as it is. Nothing is posted until you check the result and confirm.
+    </p>
+  </div>
+</div>
+
+<mat-card class="form">
+  @if (employersError()) {
+    <div class="banner bad" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <div class="banner-text">
+        The employers could not be loaded: {{ employersError() }}
+        <button mat-button (click)="loadEmployers()">Try again</button>
+      </div>
+    </div>
+  }
+  <div class="pickers">
+    <mat-form-field appearance="outline">
+      <mat-label>Employer</mat-label>
+      <mat-select [(ngModel)]="employerId" required>
+        @for (e of employers(); track e.id) {
+          <mat-option [value]="e.id"
+            >{{ e.name }}{{ e.code ? ' (' + e.code + ')' : '' }} · {{ e.members }} members</mat-option
+          >
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Month deducted</mat-label>
+      <mat-select [(ngModel)]="month" required>
+        @for (m of months; track m.value) {
+          <mat-option [value]="m.value">{{ m.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Date the money was received</mat-label>
+      <input
+        matInput
+        [matDatepicker]="picker"
+        [(ngModel)]="received"
+        [max]="today"
+        readonly
+        (click)="picker.open()"
+        required
+      />
+      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+      <mat-hint>Postings are dated on this day</mat-hint>
+    </mat-form-field>
+  </div>
+
+  <div
+    class="drop"
+    [class.dragging]="dragging()"
+    [class.has-file]="!!file()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="dragging.set(false)"
+    (drop)="onDrop($event)"
+  >
+    <mat-icon>{{ file() ? 'description' : 'upload_file' }}</mat-icon>
+    @if (file(); as f) {
+      <div class="file-name">{{ f.name }}</div>
+      <div class="muted small">{{ f.size / 1024 | number: '1.0-0' }} KB</div>
+      <button mat-button type="button" (click)="input.click()">Choose a different file</button>
+    } @else {
+      <div>Drag the employer's file here</div>
+      <div class="muted small">Excel (.xlsx) or CSV, up to 10 MB</div>
+      <button mat-stroked-button type="button" (click)="input.click()">
+        <mat-icon>folder_open</mat-icon> Choose file
+      </button>
+    }
+    <input #input type="file" accept=".xlsx,.xls,.csv" hidden (change)="onPick($event)" />
+  </div>
+  @if (fileError()) {
+    <p class="field-error" role="alert">{{ fileError() }}</p>
+  }
+
+  @if (error()) {
+    <div class="banner bad" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <div class="banner-text">{{ error() }}</div>
+    </div>
+  }
+  @if (uploading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Reading the file"></mat-progress-bar>
+  }
+  <div class="actions end">
+    <a mat-button routerLink="/sacco/checkoff">Cancel</a>
+    <button mat-flat-button color="primary" [disabled]="!canUpload" (click)="upload()">
+      <mat-icon>fact_check</mat-icon> {{ uploading() ? 'Reading the file…' : 'Check the file' }}
+    </button>
+  </div>
+</mat-card>

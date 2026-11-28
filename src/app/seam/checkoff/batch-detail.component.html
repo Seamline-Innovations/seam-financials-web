@@ -1,0 +1,382 @@
+<div class="page-head">
+  <div>
+    <a mat-button routerLink="/sacco/checkoff/batches"><mat-icon>arrow_back</mat-icon> All remittances</a>
+    @if (batch(); as b) {
+      <h1>{{ b.employerName }} · {{ b.monthName }}</h1>
+      <p>
+        Batch {{ b.reference }} · received {{ b.remittanceDate | date: 'd MMM yyyy' }} · file {{ b.fileName }} ·
+        uploaded by
+        {{ b.uploadedBy }}
+      </p>
+    } @else {
+      <h1>Remittance</h1>
+    }
+  </div>
+  @if (batch(); as b) {
+    <div class="actions">
+      <mifosx-seam-status-chip
+        [label]="batchStatus(b.status)[0]"
+        [tone]="batchStatus(b.status)[1]"
+      ></mifosx-seam-status-chip>
+    </div>
+  }
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading the batch"></mat-progress-bar>
+} @else if (error()) {
+  <mat-card class="state error" role="alert">
+    <mat-icon>error_outline</mat-icon>
+    <h2>The batch could not be loaded</h2>
+    <p>{{ error() }}</p>
+    <button mat-stroked-button (click)="load()"><mat-icon>refresh</mat-icon> Try again</button>
+  </mat-card>
+} @else if (batch(); as b) {
+  <div class="tiles">
+    <mat-card class="tile"
+      ><div class="tile-label">Received in file</div>
+      <div class="tile-value">KES {{ b.totals.remitted | number: '1.2-2' }}</div>
+      <div class="tile-sub">{{ b.totals.lines }} lines</div></mat-card
+    >
+    <mat-card class="tile"
+      ><div class="tile-label">Demanded from these members</div>
+      <div class="tile-value">{{ b.totals.demanded | number: '1.2-2' }}</div></mat-card
+    >
+    <mat-card class="tile"
+      ><div class="tile-label">Posted to accounts</div>
+      <div class="tile-value">{{ b.totals.posted | number: '1.2-2' }}</div>
+      <div class="tile-sub">of {{ b.totals.toPost | number: '1.2-2' }} to post</div></mat-card
+    >
+    <mat-card class="tile"
+      ><div class="tile-label">Unallocated</div>
+      <div class="tile-value">{{ b.totals.unallocated | number: '1.2-2' }}</div>
+      <div class="tile-sub">needs someone to resolve</div></mat-card
+    >
+  </div>
+
+  @if (postResult(); as r) {
+    <div
+      class="banner"
+      [class.good]="r.failed === 0 && r.waiting === 0"
+      [class.warn]="r.failed > 0 || r.waiting > 0"
+      role="status"
+    >
+      <mat-icon>{{ r.failed === 0 && r.waiting === 0 ? 'check_circle' : 'warning_amber' }}</mat-icon>
+      <div class="banner-text">
+        {{ r.posted }} transactions are on members' accounts.
+        @if (r.failed > 0) {
+          {{ r.failed }} failed: see the lines marked Failed, fix the cause in Fineract, then post again (posted lines
+          are skipped).
+        }
+        @if (r.waiting > 0) {
+          {{ r.waiting }} are waiting for Fineract or a checker's approval; post again later to pick them up.
+        }
+      </div>
+    </div>
+  }
+  @if (b.status === 'DISCARDED') {
+    <div class="banner info" role="status">
+      <mat-icon>info</mat-icon>
+      <div class="banner-text">This batch was discarded. Nothing from it was posted.</div>
+    </div>
+  }
+
+  <div class="actions" style="margin-bottom: 12px">
+    @if (canPost()) {
+      <button mat-flat-button color="primary" (click)="post()" [disabled]="posting()">
+        <mat-icon>send</mat-icon>
+        {{
+          posting() ? 'Posting…' : b.status === 'PARTLY_POSTED' ? 'Post the remaining lines' : 'Post to member accounts'
+        }}
+      </button>
+    }
+    @if (canDiscard()) {
+      <button mat-stroked-button (click)="discard()" [disabled]="posting()">
+        <mat-icon>delete_outline</mat-icon> Discard batch
+      </button>
+    }
+  </div>
+  @if (posting()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Posting"></mat-progress-bar>
+    <p class="muted">
+      Posting each member's money in Fineract. This takes a moment for large files; do not close the page.
+    </p>
+  }
+
+  <mat-tab-group (selectedIndexChange)="onTab($event)" animationDuration="0ms">
+    <mat-tab label="Lines">
+      <mat-chip-listbox
+        class="filters"
+        aria-label="Show lines"
+        [value]="filter()"
+        (change)="filter.set($event.value || 'ALL')"
+      >
+        <mat-chip-option value="ALL">All ({{ b.lines.length }})</mat-chip-option>
+        @for (f of filters(); track f.value) {
+          <mat-chip-option [value]="f.value">{{ f.label }} ({{ f.count }})</mat-chip-option>
+        }
+        <mat-chip-option value="PROBLEMS">Needs attention</mat-chip-option>
+      </mat-chip-listbox>
+
+      @if (lines().length === 0) {
+        <div class="state">
+          <mat-icon>check</mat-icon>
+          <h2>Nothing here</h2>
+          <p>No lines match this filter.</p>
+        </div>
+      } @else {
+        <mat-card class="list" role="table" aria-label="Remittance lines">
+          <div class="row head" role="row">
+            <span role="columnheader">Line</span>
+            <span role="columnheader">Payroll no · member</span>
+            <span role="columnheader" class="num">Demanded</span>
+            <span role="columnheader" class="num">Remitted</span>
+            <span role="columnheader">Match</span>
+            <span role="columnheader">Posting</span>
+            <span role="columnheader"></span>
+          </div>
+          @for (l of lines(); track l.id) {
+            <div class="row" role="row" [class.open]="expanded().has(l.id)">
+              <span role="cell" class="line-no">#{{ l.lineNo }}</span>
+              <span role="cell" class="who">
+                <strong>{{ l.payrollNumber }}</strong>
+                <span class="muted small">{{
+                  l.memberName ? l.memberNumber + ' · ' + l.memberName : 'No member'
+                }}</span>
+              </span>
+              <span role="cell" class="num"
+                ><span class="cell-label">Demanded</span>{{ l.demanded | number: '1.2-2' }}</span
+              >
+              <span role="cell" class="num"
+                ><span class="cell-label">Remitted</span>{{ l.amount | number: '1.2-2' }}</span
+              >
+              <span role="cell"
+                ><mifosx-seam-status-chip
+                  [label]="lineStatus(l.status)[0]"
+                  [tone]="lineStatus(l.status)[1]"
+                ></mifosx-seam-status-chip
+              ></span>
+              <span role="cell"
+                ><mifosx-seam-status-chip
+                  [label]="linePosting(l)[0]"
+                  [tone]="linePosting(l)[1]"
+                ></mifosx-seam-status-chip
+              ></span>
+              <span role="cell" class="toggle">
+                <button
+                  mat-icon-button
+                  (click)="toggle(l)"
+                  [attr.aria-expanded]="expanded().has(l.id)"
+                  [attr.aria-label]="'Details of line ' + l.lineNo"
+                >
+                  <mat-icon>{{ expanded().has(l.id) ? 'expand_less' : 'expand_more' }}</mat-icon>
+                </button>
+              </span>
+              @if (lineProblem(l); as problem) {
+                <div class="problem">{{ problem }}</div>
+              }
+              @if (expanded().has(l.id)) {
+                <div class="details">
+                  @if (l.note) {
+                    <p class="muted">{{ l.note }}</p>
+                  }
+                  @if (l.allocations.length) {
+                    <h3>How the money is split</h3>
+                    <table class="mini">
+                      <thead>
+                        <tr>
+                          <th>Item</th>
+                          <th>Account</th>
+                          <th class="num">Demanded</th>
+                          <th class="num">Allocated</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (a of l.allocations; track $index) {
+                          <tr>
+                            <td>{{ a.label }}</td>
+                            <td>{{ a.accountNo }}</td>
+                            <td class="num">{{ a.demanded | number: '1.2-2' }}</td>
+                            <td class="num">{{ a.amount | number: '1.2-2' }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  }
+                  @if (l.postings.length) {
+                    <h3>Fineract transactions</h3>
+                    <table class="mini">
+                      <thead>
+                        <tr>
+                          <th>Transaction</th>
+                          <th>Account</th>
+                          <th class="num">Amount</th>
+                          <th>Receipt</th>
+                          <th>Result</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (p of l.postings; track p.receipt) {
+                          <tr>
+                            <td>{{ targetLabel(p.target) }}{{ p.shares ? ' (' + p.shares + ' shares)' : '' }}</td>
+                            <td>{{ p.accountNo }}</td>
+                            <td class="num">{{ p.amount | number: '1.2-2' }}</td>
+                            <td class="small">{{ p.receipt }}</td>
+                            <td>
+                              <mifosx-seam-status-chip
+                                [label]="postingStatus(p.status)[0]"
+                                [tone]="postingStatus(p.status)[1]"
+                              ></mifosx-seam-status-chip>
+                              @if (p.fineractTransactionId) {
+                                <span class="muted small"> #{{ p.fineractTransactionId }}</span>
+                              }
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  }
+                  @if (!l.allocations.length && !l.postings.length) {
+                    <p>Nothing from this line goes to a member's account automatically.</p>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </mat-card>
+      }
+    </mat-tab>
+
+    <mat-tab label="Reconciliation">
+      @if (recLoading()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Reconciling"></mat-progress-bar>
+      } @else if (recError()) {
+        <div class="state error" role="alert">
+          <mat-icon>error_outline</mat-icon>
+          <h2>The reconciliation could not be loaded</h2>
+          <p>{{ recError() }}</p>
+          <button mat-stroked-button (click)="loadReconciliation()"><mat-icon>refresh</mat-icon> Try again</button>
+        </div>
+      } @else if (rec(); as r) {
+        <div class="actions rec-actions">
+          <button mat-stroked-button (click)="exportReconciliation()">
+            <mat-icon>download</mat-icon> Download Excel
+          </button>
+          <button mat-button (click)="loadReconciliation()"><mat-icon>refresh</mat-icon> Refresh</button>
+        </div>
+        <div class="tiles">
+          <mat-card class="tile"
+            ><div class="tile-label">Demanded</div>
+            <div class="tile-value">{{ r.totals.demanded | number: '1.2-2' }}</div></mat-card
+          >
+          <mat-card class="tile"
+            ><div class="tile-label">Remitted for members</div>
+            <div class="tile-value">{{ r.totals.remittedForMembers | number: '1.2-2' }}</div>
+            <div class="tile-sub">difference {{ r.totals.difference | number: '1.2-2' }}</div></mat-card
+          >
+          <mat-card class="tile"
+            ><div class="tile-label">Posted</div>
+            <div class="tile-value">{{ r.totals.posted | number: '1.2-2' }}</div>
+            <div class="tile-sub">not yet posted {{ r.totals.notPosted | number: '1.2-2' }}</div></mat-card
+          >
+          <mat-card class="tile"
+            ><div class="tile-label">Unallocated</div>
+            <div class="tile-value">{{ r.totals.unallocated | number: '1.2-2' }}</div></mat-card
+          >
+        </div>
+        <mat-card class="table-wrap">
+          <table class="rec">
+            <thead>
+              <tr>
+                <th>Payroll no</th>
+                <th>Member</th>
+                <th class="num">Demanded</th>
+                <th class="num">Remitted</th>
+                <th class="num">Posted</th>
+                <th class="num">Difference</th>
+                <th>Remittance</th>
+                <th>Posting</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (x of r.rows; track $index) {
+                <tr>
+                  <td>{{ x.payrollNumber }}</td>
+                  <td>
+                    {{ x.memberNumber }} · {{ x.memberName }}
+                    @if (x.problem) {
+                      <div class="problem-inline">{{ x.problem }}</div>
+                    }
+                  </td>
+                  <td class="num">{{ x.demanded | number: '1.2-2' }}</td>
+                  <td class="num">{{ x.remitted | number: '1.2-2' }}</td>
+                  <td class="num">{{ x.posted | number: '1.2-2' }}</td>
+                  <td class="num" [class.negative]="x.difference < 0">{{ x.difference | number: '1.2-2' }}</td>
+                  <td>
+                    <mifosx-seam-status-chip
+                      [label]="lineStatus(x.status)[0]"
+                      [tone]="lineStatus(x.status)[1]"
+                    ></mifosx-seam-status-chip>
+                  </td>
+                  <td>
+                    @if (x.postingStatus) {
+                      <mifosx-seam-status-chip
+                        [label]="postingStatus(x.postingStatus)[0]"
+                        [tone]="postingStatus(x.postingStatus)[1]"
+                      ></mifosx-seam-status-chip>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">Total ({{ r.rows.length }} members)</td>
+                <td class="num">{{ r.totals.demanded | number: '1.2-2' }}</td>
+                <td class="num">{{ r.totals.remittedForMembers | number: '1.2-2' }}</td>
+                <td class="num">{{ r.totals.posted | number: '1.2-2' }}</td>
+                <td class="num">{{ r.totals.difference | number: '1.2-2' }}</td>
+                <td colspan="2"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </mat-card>
+        @if (r.unallocated.length) {
+          <h3 class="section">Lines not allocated to any member</h3>
+          <p class="muted">
+            These amounts stay with the SACCO until someone confirms who they belong to with the employer.
+          </p>
+          <mat-card class="table-wrap">
+            <table class="rec">
+              <thead>
+                <tr>
+                  <th>Line</th>
+                  <th>Payroll no</th>
+                  <th class="num">Amount</th>
+                  <th>Reason</th>
+                  <th>Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (u of r.unallocated; track u.lineNo) {
+                  <tr>
+                    <td>#{{ u.lineNo }}</td>
+                    <td>{{ u.payrollNumber }}</td>
+                    <td class="num">{{ u.unallocated | number: '1.2-2' }}</td>
+                    <td>
+                      <mifosx-seam-status-chip
+                        [label]="lineStatus(u.status)[0]"
+                        [tone]="lineStatus(u.status)[1]"
+                      ></mifosx-seam-status-chip>
+                    </td>
+                    <td class="small">{{ u.note }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </mat-card>
+        }
+      }
+    </mat-tab>
+  </mat-tab-group>
+}
