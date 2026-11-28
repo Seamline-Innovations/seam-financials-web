@@ -5,20 +5,17 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { SettingsService } from 'app/settings/settings.service';
-
 /**
- * Calls Seam Financials Services (/seam-api on the same origin as Fineract). URLs are absolute on Fineract's origin, so the app's
- * interceptors add the signed-in user's Authorization and tenant headers and do not prefix Fineract's API path.
+ * Calls Seam Financials' SACCO endpoints, which are Fineract custom modules under Fineract's own API (/fineract-provider/api/v1/seam/...).
+ * Paths are relative, so the app's interceptors prefix Fineract's API address and add the signed-in user's Authorization and tenant
+ * headers, exactly as for any other Fineract call.
  */
 @Injectable({ providedIn: 'root' })
 export class SeamApiService {
   private http = inject(HttpClient);
-  private settings = inject(SettingsService);
 
   url(path: string): string {
-    const origin = this.settings.server ? new URL(this.settings.server).origin : window.location.origin;
-    return `${origin}/seam-api/${path.replace(/^\//, '')}`;
+    return `/seam/${path.replace(/^\//, '')}`;
   }
 
   get<T>(path: string, params?: Record<string, string | number | boolean>): Observable<T> {
