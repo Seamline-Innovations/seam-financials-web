@@ -1,0 +1,115 @@
+<div class="sasra-page">
+  <header class="sasra-header">
+    <div>
+      <p class="sasra-sub">
+        Prudential returns for a deposit-taking SACCO, computed from the ledger, loans and deposits.
+      </p>
+    </div>
+    <div class="sasra-toolbar">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sasra-date">
+        <mat-label>As at</mat-label>
+        <input
+          matInput
+          [matDatepicker]="picker"
+          [max]="today"
+          [ngModel]="asAt"
+          (dateChange)="dateChanged($event.value)"
+          aria-label="Return date (as at)"
+        />
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+      <button
+        mat-flat-button
+        color="primary"
+        type="button"
+        (click)="download(null)"
+        [disabled]="!set() || loading() || downloading() !== null"
+      >
+        <mat-icon>download</mat-icon>
+        {{ downloading() === 'all' ? 'Preparing…' : 'Download all' }}
+      </button>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="sasra-state" role="status">
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      <p>Reading the ledger, loans and deposits as at {{ asAt | date: 'd MMMM y' }}…</p>
+    </div>
+  }
+
+  @if (error(); as message) {
+    <div class="sasra-state sasra-state-error" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <p>{{ message }}</p>
+      <button mat-stroked-button type="button" (click)="load()">Try again</button>
+    </div>
+  }
+
+  @if (downloadError(); as message) {
+    <div class="sasra-state sasra-state-error" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <p>{{ message }}</p>
+    </div>
+  }
+
+  @if (!loading() && set(); as s) {
+    @if (s.returns.length === 0) {
+      <div class="sasra-state" role="status">
+        <mat-icon aria-hidden="true">inbox</mat-icon>
+        <p>There are no returns to show for this date.</p>
+      </div>
+    } @else {
+      <p class="sasra-meta">
+        {{ s.saccoName }} · as at {{ s.asAt | date: 'd MMMM y' }} · prepared by {{ s.preparedBy }} · generated
+        {{ s.generatedAt | date: 'd MMM y, HH:mm' }}
+      </p>
+      <div class="sasra-cards">
+        @for (r of s.returns; track r.code) {
+          <mat-card appearance="outlined" class="sasra-card" [class]="'status-' + r.status">
+            <mat-card-header>
+              <mat-card-title>{{ r.title }}</mat-card-title>
+              <mat-card-subtitle>{{ r.formReference }} · {{ r.frequency }}</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="sasra-status" [class]="'status-' + r.status">
+                <mat-icon aria-hidden="true">{{ statusText[r.status].icon }}</mat-icon>
+                <span>{{ statusText[r.status].label }}</span>
+              </div>
+              <div class="sasra-headline">
+                <span class="sasra-headline-label">{{ r.headline.label }}</span>
+                <span class="sasra-headline-value">
+                  @if (!has(r.headline.value)) {
+                    Cannot be computed
+                  } @else if (r.headline.kind === 'percent') {
+                    {{ r.headline.value | percent: '1.2-2' }}
+                  } @else {
+                    KES {{ r.headline.value | number: '1.2-2' }}
+                  }
+                </span>
+                @if (has(r.headline.minimum)) {
+                  <span class="sasra-headline-min">
+                    @if (r.headline.kind === 'percent') {
+                      Minimum {{ r.headline.minimum | percent: '1.0-2' }}
+                    } @else {
+                      Required KES {{ r.headline.minimum | number: '1.2-2' }}
+                    }
+                  </span>
+                }
+              </div>
+              <p class="sasra-summary">{{ r.headline.summary }}</p>
+            </mat-card-content>
+            <mat-card-actions align="end">
+              <a mat-button [routerLink]="['return', r.code]" [queryParams]="{ asAt: asAtIso }">Open</a>
+              <button mat-stroked-button type="button" (click)="download(r)" [disabled]="downloading() !== null">
+                <mat-icon>download</mat-icon>
+                {{ downloading() === r.code ? 'Preparing…' : 'Download' }}
+              </button>
+            </mat-card-actions>
+          </mat-card>
+        }
+      </div>
+    }
+  }
+</div>

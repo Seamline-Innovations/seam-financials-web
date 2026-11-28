@@ -1,0 +1,265 @@
+<div class="sasra-page">
+  <a mat-button routerLink="/sacco/sasra" [queryParams]="{ asAt: asAt }" class="sasra-back">
+    <mat-icon>arrow_back</mat-icon>
+    All returns
+  </a>
+
+  @if (loading()) {
+    <div class="sasra-state" role="status">
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      <p>Preparing the return as at {{ asAt | date: 'd MMMM y' }}…</p>
+    </div>
+  }
+
+  @if (error(); as message) {
+    <div class="sasra-state sasra-state-error" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <p>{{ message }}</p>
+      <button mat-stroked-button type="button" (click)="load()">Try again</button>
+    </div>
+  }
+
+  @if (!loading() && ret(); as r) {
+    <header class="sasra-header">
+      <div>
+        <h1 class="sasra-title">{{ r.title }}</h1>
+        <p class="sasra-sub">
+          {{ r.formReference }} · {{ r.frequency }} return · as at {{ r.asAt | date: 'd MMMM y' }}
+        </p>
+      </div>
+      <div class="sasra-toolbar">
+        <div class="sasra-status" [class]="'status-' + r.status">
+          <mat-icon aria-hidden="true">{{ statusText[r.status].icon }}</mat-icon>
+          <span>{{ statusText[r.status].label }}</span>
+        </div>
+        <button mat-flat-button color="primary" type="button" (click)="download()" [disabled]="downloading()">
+          <mat-icon>download</mat-icon>
+          {{ downloading() ? 'Preparing…' : 'Download' }}
+        </button>
+      </div>
+    </header>
+    <p class="sasra-layout-note"><mat-icon aria-hidden="true">info</mat-icon>{{ r.layoutStatus }}</p>
+
+    @if (downloadError(); as message) {
+      <div class="sasra-state sasra-state-error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ message }}</p>
+      </div>
+    }
+
+    @if (r.tests.length > 0) {
+      <section aria-labelledby="tests-h">
+        <h2 id="tests-h" class="sasra-h2">Prudential tests</h2>
+        <div class="sasra-tests">
+          @for (t of r.tests; track t.code) {
+            <div class="sasra-test" [class.informational]="t.informational">
+              <div class="sasra-test-head">
+                <span class="sasra-test-label">{{ t.label }}</span>
+                <span class="sasra-status small" [class]="t.compliant ? 'status-compliant' : 'status-breach'">
+                  <mat-icon aria-hidden="true">{{ t.compliant ? 'check_circle' : 'error' }}</mat-icon>
+                  {{ t.compliant ? 'Meets the minimum' : 'Below the minimum' }}
+                  @if (t.informational) {
+                    (information only)
+                  }
+                </span>
+              </div>
+              <div class="sasra-test-figures">
+                @if (t.kind === 'ratio') {
+                  <span class="sasra-headline-value">
+                    @if (!has(t.value)) {
+                      Cannot be computed
+                    } @else {
+                      {{ t.value | percent: '1.2-2' }}
+                    }
+                  </span>
+                  <span>minimum {{ t.minimum | percent: '1.0-2' }}</span>
+                  @if (margin(t) !== null) {
+                    <span
+                      >{{ (margin(t) ?? 0) >= 0 ? 'excess' : 'deficiency' }} {{ margin(t) | percent: '1.2-2' }}</span
+                    >
+                  }
+                } @else {
+                  <span class="sasra-headline-value">KES {{ t.value | number: '1.2-2' }}</span>
+                  <span>minimum KES {{ t.minimum | number: '1.2-2' }}</span>
+                }
+              </div>
+              <p class="sasra-derivation">
+                {{ t.numeratorLabel }}: KES {{ t.numerator | number: '1.2-2' }}
+                @if (has(t.denominator)) {
+                  · {{ t.denominatorLabel }}: KES {{ t.denominator | number: '1.2-2' }}
+                }
+              </p>
+              <p class="sasra-derivation">{{ t.rule }}</p>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    @for (s of r.sections; track s.title) {
+      <section class="sasra-section">
+        <h2 class="sasra-h2">{{ s.title }}</h2>
+        <ol class="sasra-lines">
+          @for (l of s.lines; track $index) {
+            <li class="sasra-line" [class]="'kind-' + l.kind">
+              <span class="sasra-ref">{{ l.ref }}</span>
+              <span class="sasra-label">
+                @if (l.kind === 'less') {
+                  Less:
+                }
+                {{ l.label }}
+              </span>
+              <span class="sasra-amount">{{ l.amount | number: '1.2-2' }}</span>
+              @if (l.derivation || l.glCodes.length > 0) {
+                <span class="sasra-derivation">
+                  @if (l.glCodes.length > 0) {
+                    <span class="sasra-gl">GL {{ l.glCodes.join(', ') }}</span>
+                  }
+                  {{ l.derivation }}
+                </span>
+              }
+            </li>
+          }
+        </ol>
+      </section>
+    }
+
+    @for (table of r.tables; track table.title) {
+      <section class="sasra-section">
+        <h2 class="sasra-h2">{{ table.title }}</h2>
+        <div class="sasra-table-wrap" tabindex="0" [attr.aria-label]="table.title + ' (scrolls sideways)'">
+          <table class="sasra-table">
+            <thead>
+              <tr>
+                @for (c of table.columns; track c.key) {
+                  <th scope="col" [class.num]="c.kind !== 'text'">{{ c.label }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of table.rows; track $index) {
+                <tr [class.total]="row.total">
+                  @for (c of table.columns; track c.key; let i = $index) {
+                    <td [class.num]="c.kind !== 'text'">
+                      @if (has(row.cells[i].number)) {
+                        @switch (c.kind) {
+                          @case ('percent') {
+                            {{ row.cells[i].number | percent: '1.0-2' }}
+                          }
+                          @case ('count') {
+                            {{ row.cells[i].number | number: '1.0-0' }}
+                          }
+                          @default {
+                            {{ row.cells[i].number | number: '1.2-2' }}
+                          }
+                        }
+                      } @else {
+                        {{ row.cells[i].text }}
+                      }
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    @if (r.loans; as loans) {
+      <section class="sasra-section" aria-labelledby="loans-h">
+        <h2 id="loans-h" class="sasra-h2">Loans by class</h2>
+        @if (loans.length === 0) {
+          <div class="sasra-state" role="status">
+            <mat-icon aria-hidden="true">inbox</mat-icon>
+            <p>No loan had principal outstanding on this date.</p>
+          </div>
+        } @else {
+          <mat-chip-listbox aria-label="Show loans in a class" class="sasra-chips">
+            <mat-chip-option [selected]="selectedClass() === null" (click)="selectClass(null)">
+              All ({{ loans.length }})
+            </mat-chip-option>
+            @for (c of classes; track c) {
+              <mat-chip-option [selected]="selectedClass() === c" (click)="selectClass(c)">
+                {{ c }} ({{ classCounts()[c] ?? 0 }})
+              </mat-chip-option>
+            }
+          </mat-chip-listbox>
+          @if (visibleLoans().length === 0) {
+            <p class="sasra-sub">No loans in this class.</p>
+          }
+          <ul class="sasra-loans">
+            @for (l of visibleLoans(); track l.loanId) {
+              <li class="sasra-loan">
+                <div class="sasra-loan-head">
+                  <span class="sasra-loan-member">{{ l.memberName }}</span>
+                  <span class="sasra-loan-class">{{ l.loanClass }}{{ l.rescheduled ? ' · rescheduled' : '' }}</span>
+                </div>
+                <div class="sasra-loan-meta">
+                  {{ l.memberNumber || 'No member number' }} ·
+                  @if (loanLink(l); as link) {
+                    <a [routerLink]="link">Loan {{ l.accountNo }}</a>
+                  } @else {
+                    Loan {{ l.accountNo }}
+                  }
+                  · {{ l.product }}
+                </div>
+                <dl class="sasra-loan-figures">
+                  <div>
+                    <dt>Outstanding principal</dt>
+                    <dd>KES {{ l.outstandingPrincipal | number: '1.2-2' }}</dd>
+                  </div>
+                  <div>
+                    <dt>Days in arrears</dt>
+                    <dd>
+                      {{ l.daysInArrears }}
+                      @if (l.oldestUnpaidDueDate) {
+                        <span class="sasra-derivation">since {{ l.oldestUnpaidDueDate | date: 'd MMM y' }}</span>
+                      }
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Instalments in arrears</dt>
+                    <dd>{{ l.instalmentsInArrears }}</dd>
+                  </div>
+                  <div>
+                    <dt>Provision ({{ l.provisionRate | percent: '1.0-0' }})</dt>
+                    <dd>KES {{ l.requiredProvision | number: '1.2-2' }}</dd>
+                  </div>
+                </dl>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+
+    @if (r.checks.length > 0) {
+      <section class="sasra-section" aria-labelledby="checks-h">
+        <h2 id="checks-h" class="sasra-h2">Control checks</h2>
+        <ul class="sasra-checks">
+          @for (c of r.checks; track c.label) {
+            <li [class]="c.passed ? 'status-compliant' : 'status-breach'">
+              <mat-icon aria-hidden="true">{{ c.passed ? 'check_circle' : 'cancel' }}</mat-icon>
+              <div>
+                <strong>{{ c.passed ? 'Passed' : 'Failed' }}: {{ c.label }}</strong>
+                <p class="sasra-derivation">{{ c.detail }}</p>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (r.notes.length > 0) {
+      <section class="sasra-section" aria-labelledby="notes-h">
+        <h2 id="notes-h" class="sasra-h2">How this return is prepared</h2>
+        <ul class="sasra-notes">
+          @for (n of r.notes; track $index) {
+            <li>{{ n }}</li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</div>
