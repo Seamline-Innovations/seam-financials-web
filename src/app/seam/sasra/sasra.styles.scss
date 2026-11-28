@@ -2,6 +2,8 @@
  * Copyright (c) Seamline Innovations Ltd. Seam Financials.
  */
 
+/* stylelint-disable unit-allowed-list -- CSS Grid uses fractional tracks. */
+
 /* Status colours: each state also carries an icon and words, so colour is never the only signal. Dark-theme values below. */
 :host {
   --sasra-ok: #1b6e35;
@@ -26,10 +28,12 @@
 }
 
 .sasra-page {
+  // The app's .container width, as every other page.
   box-sizing: border-box;
-  max-width: 1200px;
+  max-width: 78rem;
+  width: 90%;
   margin: 0 auto;
-  padding: 16px;
+  padding: 16px 0;
 }
 
 .sasra-header {

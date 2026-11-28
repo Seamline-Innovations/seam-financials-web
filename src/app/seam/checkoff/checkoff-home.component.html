@@ -1,16 +1,9 @@
-<div class="page-head">
-  <div>
-    <h1>Check-off</h1>
-    <p>
-      Employers deduct members' loan repayments, shares and deposits from salaries and send the money to the SACCO. Send
-      each employer its demand schedule, then upload what they remit and post it to members' accounts.
-    </p>
-  </div>
-  <div class="actions">
-    <a mat-stroked-button routerLink="batches"><mat-icon>history</mat-icon> All remittances</a>
-    <a mat-flat-button color="primary" routerLink="upload"><mat-icon>upload_file</mat-icon> Upload remittance</a>
-  </div>
-</div>
+<mifosx-seam-page-header
+  description="Employers deduct members' loan repayments, shares and deposits from salaries. Send each employer its demand schedule, then upload what they remit and post it to members' accounts."
+>
+  <a actions mat-stroked-button routerLink="batches"><mat-icon>history</mat-icon> All remittances</a>
+  <a actions mat-flat-button color="primary" routerLink="upload"><mat-icon>upload_file</mat-icon> Upload remittance</a>
+</mifosx-seam-page-header>
 
 @if (loading()) {
   <mat-progress-bar mode="indeterminate" aria-label="Loading employers"></mat-progress-bar>

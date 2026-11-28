@@ -1,36 +1,32 @@
 <div class="sasra-page">
-  <header class="sasra-header">
-    <div>
-      <p class="sasra-sub">
-        Prudential returns for a deposit-taking SACCO, computed from the ledger, loans and deposits.
-      </p>
-    </div>
-    <div class="sasra-toolbar">
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="sasra-date">
-        <mat-label>As at</mat-label>
-        <input
-          matInput
-          [matDatepicker]="picker"
-          [max]="today"
-          [ngModel]="asAt"
-          (dateChange)="dateChanged($event.value)"
-          aria-label="Return date (as at)"
-        />
-        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-        <mat-datepicker #picker></mat-datepicker>
-      </mat-form-field>
-      <button
-        mat-flat-button
-        color="primary"
-        type="button"
-        (click)="download(null)"
-        [disabled]="!set() || loading() || downloading() !== null"
-      >
-        <mat-icon>download</mat-icon>
-        {{ downloading() === 'all' ? 'Preparing…' : 'Download all' }}
-      </button>
-    </div>
-  </header>
+  <mifosx-seam-page-header
+    description="Prudential returns for a deposit-taking SACCO, computed from the ledger, loans and deposits."
+  >
+    <mat-form-field actions appearance="outline" subscriptSizing="dynamic" class="sasra-date">
+      <mat-label>As at</mat-label>
+      <input
+        matInput
+        [matDatepicker]="picker"
+        [max]="today"
+        [ngModel]="asAt"
+        (dateChange)="dateChanged($event.value)"
+        aria-label="Return date (as at)"
+      />
+      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+    <button
+      actions
+      mat-flat-button
+      color="primary"
+      type="button"
+      (click)="download(null)"
+      [disabled]="!set() || loading() || downloading() !== null"
+    >
+      <mat-icon>download</mat-icon>
+      {{ downloading() === 'all' ? 'Preparing…' : 'Download all' }}
+    </button>
+  </mifosx-seam-page-header>
 
   @if (loading()) {
     <div class="sasra-state" role="status">

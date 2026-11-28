@@ -1,26 +1,24 @@
-<div class="page-head">
-  <div>
-    <a mat-button routerLink="/sacco/checkoff/batches"><mat-icon>arrow_back</mat-icon> All remittances</a>
-    @if (batch(); as b) {
-      <h1>{{ b.employerName }} · {{ b.monthName }}</h1>
-      <p>
-        Batch {{ b.reference }} · received {{ b.remittanceDate | date: 'd MMM yyyy' }} · file {{ b.fileName }} ·
-        uploaded by
-        {{ b.uploadedBy }}
-      </p>
-    } @else {
-      <h1>Remittance</h1>
-    }
-  </div>
-  @if (batch(); as b) {
-    <div class="actions">
-      <mifosx-seam-status-chip
-        [label]="batchStatus(b.status)[0]"
-        [tone]="batchStatus(b.status)[1]"
-      ></mifosx-seam-status-chip>
-    </div>
-  }
-</div>
+@if (batch(); as b) {
+  <mifosx-seam-page-header
+    [subject]="b.employerName + ' · ' + b.monthName"
+    [description]="
+      'Batch ' +
+      b.reference +
+      ' · received ' +
+      (b.remittanceDate | date: 'd MMM yyyy') +
+      ' · file ' +
+      b.fileName +
+      ' · uploaded by ' +
+      b.uploadedBy
+    "
+  >
+    <mifosx-seam-status-chip
+      actions
+      [label]="batchStatus(b.status)[0]"
+      [tone]="batchStatus(b.status)[1]"
+    ></mifosx-seam-status-chip>
+  </mifosx-seam-page-header>
+}
 
 @if (loading()) {
   <mat-progress-bar mode="indeterminate" aria-label="Loading the batch"></mat-progress-bar>

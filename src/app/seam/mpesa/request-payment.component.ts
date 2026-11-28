@@ -1,4 +1,5 @@
 /** Copyright (c) Seamline Innovations Ltd. Seam Financials. */
+import { SeamPageHeaderComponent } from '../shared/seam-page-header.component';
 import { DecimalPipe } from '@angular/common';
 import { Component, DestroyRef, OnDestroy, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -23,6 +24,7 @@ import { MpesaStatusChipComponent } from './status-chip.component';
   selector: 'mifosx-seam-mpesa-request',
   standalone: true,
   imports: [
+    SeamPageHeaderComponent,
     DecimalPipe,
     ReactiveFormsModule,
     RouterLink,
@@ -39,14 +41,9 @@ import { MpesaStatusChipComponent } from './status-chip.component';
   ],
   template: `
     <div class="page">
-      <a mat-button routerLink="..">
-        <mat-icon>arrow_back</mat-icon>
-        M-Pesa
-      </a>
-      <h2>Request payment (STK push)</h2>
-      <p class="lead">
-        The member gets an M-Pesa prompt on their phone and enters their PIN. The money is posted as soon as it is paid.
-      </p>
+      <mifosx-seam-page-header
+        description="The member gets an M-Pesa prompt on their phone and enters their PIN. The money is posted as soon as it is paid."
+      ></mifosx-seam-page-header>
 
       @if (!request()) {
         <mat-card>
@@ -179,9 +176,10 @@ import { MpesaStatusChipComponent } from './status-chip.component';
   styles: [
     `
       .page {
-        max-width: 760px;
+        max-width: 78rem;
+        width: 90%;
         margin: 0 auto;
-        padding: 16px;
+        padding: 16px 0;
       }
       .lead,
       .muted {

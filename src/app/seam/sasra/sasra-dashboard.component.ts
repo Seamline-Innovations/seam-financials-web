@@ -1,6 +1,7 @@
 /**
  * Copyright (c) Seamline Innovations Ltd. Seam Financials.
  */
+import { SeamPageHeaderComponent } from '../shared/seam-page-header.component';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe, PercentPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -37,6 +38,7 @@ import {
     { provide: MAT_DATE_LOCALE, useValue: 'en-GB' }
   ],
   imports: [
+    SeamPageHeaderComponent,
     FormsModule,
     RouterLink,
     DatePipe,

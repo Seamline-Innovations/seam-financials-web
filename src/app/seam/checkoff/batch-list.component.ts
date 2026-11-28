@@ -1,4 +1,5 @@
 /** Copyright (c) Seamline Innovations Ltd. Seam Financials. */
+import { SeamPageHeaderComponent } from '../shared/seam-page-header.component';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -21,6 +22,7 @@ import { StatusChipComponent } from './status-chip.component';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SeamPageHeaderComponent,
     DatePipe,
     DecimalPipe,
     FormsModule,

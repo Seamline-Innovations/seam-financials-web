@@ -1,4 +1,5 @@
 /** Copyright (c) Seamline Innovations Ltd. Seam Financials. */
+import { SeamPageHeaderComponent } from '../shared/seam-page-header.component';
 import { DecimalPipe } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -18,6 +19,7 @@ import { PaymentRowComponent } from './payment-card.component';
   selector: 'mifosx-seam-mpesa-home',
   standalone: true,
   imports: [
+    SeamPageHeaderComponent,
     DecimalPipe,
     RouterLink,
     MatButtonModule,
@@ -28,36 +30,34 @@ import { PaymentRowComponent } from './payment-card.component';
   ],
   template: `
     <div class="page">
-      <div class="title">
-        <h2>M-Pesa</h2>
-        @if (status(); as s) {
-          <span class="mode" [class.sim]="s.mode === 'Simulator'">
-            {{ s.mode === 'Simulator' ? 'Simulator: no real money moves' : 'Daraja sandbox' }}
-          </span>
-          @if (s.paybill) {
-            <span class="muted">Paybill {{ s.paybill }}</span>
+      <mifosx-seam-page-header>
+        <div context class="title">
+          @if (status(); as s) {
+            <span class="mode" [class.sim]="s.mode === 'Simulator'">
+              {{ s.mode === 'Simulator' ? 'Simulator: no real money moves' : 'Daraja sandbox' }}
+            </span>
+            @if (s.paybill) {
+              <span class="muted">Paybill {{ s.paybill }}</span>
+            }
           }
-        }
-      </div>
-
-      <div class="actions">
-        <a mat-flat-button color="primary" routerLink="request">
+        </div>
+        <a actions mat-flat-button color="primary" routerLink="request">
           <mat-icon>phone_iphone</mat-icon>
           Request payment (STK push)
         </a>
-        <a mat-stroked-button routerLink="simulate">
+        <a actions mat-stroked-button routerLink="simulate">
           <mat-icon>science</mat-icon>
           Simulate Paybill payment
         </a>
-        <a mat-stroked-button routerLink="payments">
+        <a actions mat-stroked-button routerLink="payments">
           <mat-icon>list</mat-icon>
           All payments
         </a>
-        <a mat-stroked-button routerLink="suspense">
+        <a actions mat-stroked-button routerLink="suspense">
           <mat-icon>inbox</mat-icon>
           Suspense queue
         </a>
-      </div>
+      </mifosx-seam-page-header>
 
       @if (loading() && !status()) {
         <mat-progress-bar mode="indeterminate"></mat-progress-bar>
@@ -127,9 +127,10 @@ import { PaymentRowComponent } from './payment-card.component';
   styles: [
     `
       .page {
-        max-width: 1100px;
+        max-width: 78rem;
+        width: 90%;
         margin: 0 auto;
-        padding: 16px;
+        padding: 16px 0;
       }
       .title {
         display: flex;

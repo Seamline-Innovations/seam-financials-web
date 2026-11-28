@@ -1,13 +1,6 @@
-<div class="page-head">
-  <div>
-    <a mat-button routerLink="/sacco/checkoff"><mat-icon>arrow_back</mat-icon> Check-off</a>
-    <h1>Upload a remittance</h1>
-    <p>
-      The employer's file needs a payroll number column and an amount column. The demand schedule you sent, with "Amount
-      deducted" filled in, works as it is. Nothing is posted until you check the result and confirm.
-    </p>
-  </div>
-</div>
+<mifosx-seam-page-header
+  description='The employer&apos;s file needs a payroll number column and an amount column. The demand schedule you sent, with "Amount deducted" filled in, works as it is. Nothing is posted until you check the result and confirm.'
+></mifosx-seam-page-header>
 
 <mat-card class="form">
   @if (employersError()) {

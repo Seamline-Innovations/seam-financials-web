@@ -1,15 +1,10 @@
-<div class="page-head">
-  <div>
-    <a mat-button routerLink="/sacco/checkoff"><mat-icon>arrow_back</mat-icon> Check-off</a>
-    <h1>Remittances</h1>
-    <p>Every check-off file received from employers, with what was posted and what is still to resolve.</p>
-  </div>
-  <div class="actions">
-    <a mat-flat-button color="primary" routerLink="/sacco/checkoff/upload"
-      ><mat-icon>upload_file</mat-icon> Upload remittance</a
-    >
-  </div>
-</div>
+<mifosx-seam-page-header
+  description="Every check-off file received from employers, with what was posted and what is still to resolve."
+>
+  <a actions mat-flat-button color="primary" routerLink="/sacco/checkoff/upload"
+    ><mat-icon>upload_file</mat-icon> Upload remittance</a
+  >
+</mifosx-seam-page-header>
 
 <div class="pickers">
   <mat-form-field appearance="outline">

@@ -1,4 +1,5 @@
 /** Copyright (c) Seamline Innovations Ltd. Seam Financials. */
+import { SeamPageHeaderComponent } from '../shared/seam-page-header.component';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -17,6 +18,7 @@ import { StatusChipComponent } from './status-chip.component';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SeamPageHeaderComponent,
     RouterLink,
     MatButtonModule,
     MatCardModule,

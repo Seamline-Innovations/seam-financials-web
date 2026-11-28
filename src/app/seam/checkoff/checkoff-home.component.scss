@@ -1,12 +1,14 @@
 /** Copyright (c) Seamline Innovations Ltd. Seam Financials. */
 
+/* stylelint-disable unit-allowed-list -- CSS Grid uses fractional tracks. */
+
 .summary {
   margin: 0 0 12px;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 16px;
   margin-top: 8px;
 }
@@ -80,7 +82,7 @@
     height: 14px;
     width: 40%;
     border-radius: 4px;
-    background: color-mix(in srgb, currentColor 10%, transparent);
+    background: color-mix(in srgb, currentcolor 10%, transparent);
   }
 
   .bar.wide {
@@ -89,7 +91,7 @@
   }
 }
 
-@media (max-width: 599px) {
+@media (width <= 599px) {
   .grid {
     grid-template-columns: 1fr;
   }

@@ -1,9 +1,4 @@
 <div class="sasra-page">
-  <a mat-button routerLink="/sacco/sasra" [queryParams]="{ asAt: asAt }" class="sasra-back">
-    <mat-icon>arrow_back</mat-icon>
-    All returns
-  </a>
-
   @if (loading()) {
     <div class="sasra-state" role="status">
       <mat-progress-bar mode="indeterminate"></mat-progress-bar>
@@ -20,24 +15,19 @@
   }
 
   @if (!loading() && ret(); as r) {
-    <header class="sasra-header">
-      <div>
-        <h1 class="sasra-title">{{ r.title }}</h1>
-        <p class="sasra-sub">
-          {{ r.formReference }} · {{ r.frequency }} return · as at {{ r.asAt | date: 'd MMMM y' }}
-        </p>
+    <mifosx-seam-page-header
+      [subject]="r.title"
+      [description]="r.formReference + ' · ' + r.frequency + ' return · as at ' + (r.asAt | date: 'd MMMM y')"
+    >
+      <div actions class="sasra-status" [class]="'status-' + r.status">
+        <mat-icon aria-hidden="true">{{ statusText[r.status].icon }}</mat-icon>
+        <span>{{ statusText[r.status].label }}</span>
       </div>
-      <div class="sasra-toolbar">
-        <div class="sasra-status" [class]="'status-' + r.status">
-          <mat-icon aria-hidden="true">{{ statusText[r.status].icon }}</mat-icon>
-          <span>{{ statusText[r.status].label }}</span>
-        </div>
-        <button mat-flat-button color="primary" type="button" (click)="download()" [disabled]="downloading()">
-          <mat-icon>download</mat-icon>
-          {{ downloading() ? 'Preparing…' : 'Download' }}
-        </button>
-      </div>
-    </header>
+      <button actions mat-flat-button color="primary" type="button" (click)="download()" [disabled]="downloading()">
+        <mat-icon>download</mat-icon>
+        {{ downloading() ? 'Preparing…' : 'Download' }}
+      </button>
+    </mifosx-seam-page-header>
     <p class="sasra-layout-note"><mat-icon aria-hidden="true">info</mat-icon>{{ r.layoutStatus }}</p>
 
     @if (downloadError(); as message) {

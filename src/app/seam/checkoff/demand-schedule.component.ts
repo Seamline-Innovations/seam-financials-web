@@ -1,4 +1,5 @@
 /** Copyright (c) Seamline Innovations Ltd. Seam Financials. */
+import { SeamPageHeaderComponent } from '../shared/seam-page-header.component';
 import { DecimalPipe, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -27,6 +28,7 @@ import { ConfirmDialogComponent, ConfirmDialogData } from './confirm-dialog.comp
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SeamPageHeaderComponent,
     DecimalPipe,
     DatePipe,
     FormsModule,

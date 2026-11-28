@@ -1,5 +1,7 @@
 /** Copyright (c) Seamline Innovations Ltd. Seam Financials. */
 
+/* stylelint-disable unit-allowed-list -- CSS Grid uses fractional tracks. */
+
 .cards {
   display: flex;
   flex-direction: column;
@@ -14,7 +16,7 @@
 
   &:hover .batch-card,
   &:focus-visible .batch-card {
-    outline: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+    outline: 2px solid color-mix(in srgb, currentcolor 30%, transparent);
   }
 }
 

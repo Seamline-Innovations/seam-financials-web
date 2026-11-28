@@ -1,6 +1,7 @@
 /**
  * Copyright (c) Seamline Innovations Ltd. Seam Financials.
  */
+import { SeamPageHeaderComponent } from '../shared/seam-page-header.component';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe, PercentPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -29,6 +30,7 @@ import {
   selector: 'mifosx-seam-sasra-return',
   standalone: true,
   imports: [
+    SeamPageHeaderComponent,
     RouterLink,
     DatePipe,
     DecimalPipe,

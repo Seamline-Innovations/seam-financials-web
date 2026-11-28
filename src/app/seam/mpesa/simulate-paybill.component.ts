@@ -1,4 +1,5 @@
 /** Copyright (c) Seamline Innovations Ltd. Seam Financials. */
+import { SeamPageHeaderComponent } from '../shared/seam-page-header.component';
 import { DecimalPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -18,6 +19,7 @@ import { MpesaStatusChipComponent } from './status-chip.component';
   selector: 'mifosx-seam-mpesa-simulate',
   standalone: true,
   imports: [
+    SeamPageHeaderComponent,
     DecimalPipe,
     ReactiveFormsModule,
     RouterLink,
@@ -30,17 +32,9 @@ import { MpesaStatusChipComponent } from './status-chip.component';
   ],
   template: `
     <div class="page">
-      <a mat-button routerLink="..">
-        <mat-icon>arrow_back</mat-icon>
-        M-Pesa
-      </a>
-      <h2>Simulate a Paybill payment</h2>
-      <p class="lead">
-        For demonstrations: as if a member paid the SACCO paybill from their phone. No real money moves; the receipt
-        starts with SIM. Account numbers: <code>M1001</code> (default rule), <code>M1001-D</code> deposits,
-        <code>M1001-S</code> savings, <code>M1001-L</code> loan, or a Fineract account number. Anything else goes to
-        suspense.
-      </p>
+      <mifosx-seam-page-header
+        description="For demonstrations: as if a member paid the SACCO paybill from their phone. No real money moves; the receipt starts with SIM. Account numbers: <code>M1001</code> (default rule), <code>M1001-D</code> deposits, <code>M1001-S</code> savings, <code>M1001-L</code> loan, or a Fineract account number. Anything else goes to suspense."
+      ></mifosx-seam-page-header>
       <mat-card>
         <mat-card-content>
           <form [formGroup]="form" (ngSubmit)="send()">
@@ -119,9 +113,10 @@ import { MpesaStatusChipComponent } from './status-chip.component';
   styles: [
     `
       .page {
-        max-width: 900px;
+        max-width: 78rem;
+        width: 90%;
         margin: 0 auto;
-        padding: 16px;
+        padding: 16px 0;
       }
       .lead,
       .muted {

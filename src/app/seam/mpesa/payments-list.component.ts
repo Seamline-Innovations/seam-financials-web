@@ -1,4 +1,5 @@
 /** Copyright (c) Seamline Innovations Ltd. Seam Financials. */
+import { SeamPageHeaderComponent } from '../shared/seam-page-header.component';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,7 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 
 import { AllocateDialogComponent } from './allocate-dialog.component';
 import { MpesaPayment, errorMessage } from './mpesa.models';
@@ -22,8 +23,8 @@ import { PaymentRowComponent } from './payment-card.component';
   selector: 'mifosx-seam-mpesa-payments',
   standalone: true,
   imports: [
+    SeamPageHeaderComponent,
     FormsModule,
-    RouterLink,
     MatButtonModule,
     MatButtonToggleModule,
     MatCardModule,
@@ -35,17 +36,13 @@ import { PaymentRowComponent } from './payment-card.component';
   ],
   template: `
     <div class="page">
-      <a mat-button routerLink="..">
-        <mat-icon>arrow_back</mat-icon>
-        M-Pesa
-      </a>
-      <h2>{{ suspense ? 'Suspense queue' : 'M-Pesa payments' }}</h2>
-      @if (suspense) {
-        <p class="lead">
-          Receipts whose account number matched no member or account. They sit in M-Pesa suspense (GL 2200) until you
-          allocate them.
-        </p>
-      }
+      <mifosx-seam-page-header
+        [description]="
+          suspense
+            ? 'Receipts whose account number matched no member or account. They sit in M-Pesa suspense (GL 2200) until you allocate them.'
+            : 'Every M-Pesa receipt: where it was posted, and anything still to resolve.'
+        "
+      ></mifosx-seam-page-header>
       <mat-card>
         <mat-card-content>
           @if (!suspense) {
@@ -107,9 +104,10 @@ import { PaymentRowComponent } from './payment-card.component';
   styles: [
     `
       .page {
-        max-width: 1000px;
+        max-width: 78rem;
+        width: 90%;
         margin: 0 auto;
-        padding: 16px;
+        padding: 16px 0;
       }
       .lead {
         opacity: 0.75;
