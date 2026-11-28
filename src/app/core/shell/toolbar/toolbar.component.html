@@ -230,6 +230,11 @@
   <button mat-menu-item [routerLink]="['/reports', 'Accounting']" tabindex="0" *mifosxHasPermission="'READ_REPORT'">
     {{ 'labels.menus.Accounting' | translate }}
   </button>
+  <!-- Seam Financials: regulatory returns -->
+  <mat-divider *mifosxHasPermission="'READ_SEAM_SASRA'"></mat-divider>
+  <button mat-menu-item [routerLink]="['/sacco', 'sasra']" tabindex="0" *mifosxHasPermission="'READ_SEAM_SASRA'">
+    SASRA Returns (Regulatory)
+  </button>
 </mat-menu>
 
 <mat-menu #adminMenu="matMenu" class="mifosx-toolbar-menu" [overlapTrigger]="false">

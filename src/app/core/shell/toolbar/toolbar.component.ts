@@ -7,6 +7,7 @@
  */
 
 /** Angular Imports */
+import { MatDivider } from '@angular/material/divider';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -75,7 +76,8 @@ import { LogoutDialogComponent } from 'app/shared/logout-dialog/logout-dialog.co
     NotificationsTrayComponent_1,
     ThemeToggleComponent,
     MatMenu,
-    MatMenuItem
+    MatMenuItem,
+    MatDivider
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
