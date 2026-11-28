@@ -46,6 +46,9 @@ const FILE_EXTENSIONS = {
 
 // Files/patterns to exclude from header checks
 const EXCLUDE_PATTERNS = [
+  // Seam Financials' own files (Seamline Innovations copyright, not Mifos Initiative).
+  'src/app/seam/',
+  'seam/proxy.seam.conf.js',
   'node_modules',
   'dist',
   'coverage',

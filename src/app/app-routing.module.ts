@@ -45,6 +45,16 @@ const routes: Routes = [
     loadChildren: () => import('./groups/groups.module').then((m) => m.GroupsModule)
   },
   {
+    // Seam Financials SACCO features (check-off, M-Pesa, SASRA returns).
+    path: '',
+    loadChildren: () => import('./seam/seam.routes').then((m) => m.SEAM_ROUTES)
+  },
+  {
+    // Seam Financials SACCO features (check-off, M-Pesa, SASRA returns).
+    path: '',
+    loadChildren: () => import('./seam/seam.routes').then((m) => m.SEAM_ROUTES)
+  },
+  {
     path: 'loans',
     loadChildren: () => import('./loans/loans-list.routes').then((m) => m.LOANS_LIST_ROUTES)
   },

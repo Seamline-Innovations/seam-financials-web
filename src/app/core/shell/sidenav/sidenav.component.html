@@ -112,6 +112,46 @@
           </mat-icon>
           <a matLine #navigation>{{ 'labels.menus.Navigation' | translate }}</a>
         </mat-list-item>
+        <!-- Seam Financials SACCO features -->
+        <mat-list-item
+          [routerLink]="['/sacco/checkoff']"
+          [matTooltipPosition]="tooltipPosition"
+          matTooltip="Check-off: employer deductions and remittances"
+          routerLinkActive="active-menu"
+          [routerLinkActiveOptions]="{ exact: false }"
+          *mifosxHasPermission="'READ_CLIENT'"
+        >
+          <mat-icon matListIcon>
+            <fa-icon icon="money-check" size="sm"></fa-icon>
+          </mat-icon>
+          <a matLine>Check-off</a>
+        </mat-list-item>
+        <mat-list-item
+          [routerLink]="['/sacco/mpesa']"
+          [matTooltipPosition]="tooltipPosition"
+          matTooltip="M-Pesa: Paybill and STK push payments"
+          routerLinkActive="active-menu"
+          [routerLinkActiveOptions]="{ exact: false }"
+          *mifosxHasPermission="'READ_CLIENT'"
+        >
+          <mat-icon matListIcon>
+            <fa-icon icon="money-bill-wave" size="sm"></fa-icon>
+          </mat-icon>
+          <a matLine>M-Pesa</a>
+        </mat-list-item>
+        <mat-list-item
+          [routerLink]="['/sacco/sasra']"
+          [matTooltipPosition]="tooltipPosition"
+          matTooltip="SASRA statutory returns"
+          routerLinkActive="active-menu"
+          [routerLinkActiveOptions]="{ exact: false }"
+          *mifosxHasPermission="['ALL_FUNCTIONS_READ', 'REPORTING_SUPER_USER']"
+        >
+          <mat-icon matListIcon>
+            <fa-icon icon="university" size="sm"></fa-icon>
+          </mat-icon>
+          <a matLine>SASRA Returns</a>
+        </mat-list-item>
         <mat-list-item
           [routerLink]="['/checker-inbox-and-tasks/checker-inbox']"
           [matTooltipPosition]="tooltipPosition"
