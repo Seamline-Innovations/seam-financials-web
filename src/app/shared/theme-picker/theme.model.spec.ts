@@ -139,7 +139,7 @@ describe('primary colour themes', () => {
 
     it('derives a light hue that carries dark text', () => {
       // Hue 100 is paired with near-black text by the palette.
-      const theme = createCustomTheme('#1074b9');
+      const theme = createCustomTheme('#82176d');
       expect(luminance(theme.light)).toBeGreaterThan(luminance(theme.primary));
     });
 

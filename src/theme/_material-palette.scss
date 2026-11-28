@@ -16,9 +16,9 @@
 /* ############ Light mode palettes ################ */
 
 $primary-palette: (
-  100: var(--brand-primary-100, #5ba2ec),
-  500: var(--brand-primary-500, #1074b9),
-  700: var(--brand-primary-700, #004989),
+  100: var(--brand-primary-100, #c46bb7),
+  500: var(--brand-primary-500, #82176d),
+  700: var(--brand-primary-700, #5a0f4b),
   contrast: (
     100: rgb(0 0 0 / 87%),
     500: white,
@@ -27,22 +27,22 @@ $primary-palette: (
 );
 
 $accent-palette: (
-  100: #e7ffa5,
-  500: #b4d575,
-  700: #83a447,
+  100: #fad3c8,
+  500: #e34b2a,
+  700: #b3361c,
   contrast: (
     100: rgb(0 0 0 / 87%),
-    500: rgb(0 0 0 / 87%),
-    700: rgb(0 0 0 / 87%)
+    500: white,
+    700: white
   )
 );
 
 /* ############ Dark mode palettes ################ */
 
 $dark-primary-palette: (
-  100: var(--brand-primary-100, #5ba2ec),
-  500: var(--brand-primary-500, #1074b9),
-  700: var(--brand-primary-700, #004989),
+  100: var(--brand-primary-100, #f0cbe9),
+  500: var(--brand-primary-500, #d47cc4),
+  700: var(--brand-primary-700, #b04a9c),
   contrast: (
     100: white,
     500: rgb(255 255 255 / 87%),
@@ -51,9 +51,9 @@ $dark-primary-palette: (
 );
 
 $dark-accent-palette: (
-  100: #e7ffa5,
-  500: #b4d575,
-  700: #83a447,
+  100: #fad3c8,
+  500: #e34b2a,
+  700: #b3361c,
   contrast: (
     100: white,
     500: white,

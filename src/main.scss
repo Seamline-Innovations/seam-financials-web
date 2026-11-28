@@ -38,7 +38,7 @@
  * The value is unchanged by default, so existing appearance is preserved.
  */
 :root {
-  --md-sys-color-primary: var(--brand-primary-500, #1074b9);
+  --md-sys-color-primary: var(--brand-primary-500, #82176d);
 }
 
 /**
@@ -47,7 +47,7 @@
  */
 .mat-mdc-progress-bar,
 .dark-theme .mat-mdc-progress-bar {
-  --mat-progress-bar-track-color: color-mix(in srgb, var(--brand-primary-500, #1074b9) 25%, transparent);
+  --mat-progress-bar-track-color: color-mix(in srgb, var(--brand-primary-500, #82176d) 25%, transparent);
 }
 
 .custom-snackbar-top-right {
@@ -76,16 +76,16 @@
     transition: background-color 0.2s ease;
 
     &:hover {
-      background-color: #1074b914;
+      background-color: #82176d14;
     }
 
     &.mat-mdc-option-active {
-      background-color: #1074b91f;
+      background-color: #82176d1f;
     }
 
     &.mdc-list-item--selected {
-      background-color: #1074b91f;
-      color: var(--md-sys-color-primary, #1074b9);
+      background-color: #82176d1f;
+      color: var(--md-sys-color-primary, #82176d);
       font-weight: 500;
     }
 
@@ -103,16 +103,16 @@
     color: var(--md-sys-color-on-surface, #e2e2e5);
 
     &:hover {
-      background-color: #5ba2ec14;
+      background-color: #c46bb714;
     }
 
     &.mat-mdc-option-active {
-      background-color: #5ba2ec1f;
+      background-color: #c46bb71f;
     }
 
     &.mdc-list-item--selected {
-      background-color: #5ba2ec1f;
-      color: var(--md-sys-color-primary, #5ba2ec);
+      background-color: #c46bb71f;
+      color: var(--md-sys-color-primary, #c46bb7);
       font-weight: 500;
     }
   }
@@ -124,8 +124,8 @@
 .mat-mdc-menu-panel.mifosx-toolbar-menu {
   --mat-menu-container-shape: 0 0 8px 8px;
   --mat-menu-container-elevation-shadow: 0 8px 16px -8px #0000003d, 0 4px 8px -4px #00000029;
-  --mat-menu-item-hover-state-layer-color: #1074b914;
-  --mat-menu-item-focus-state-layer-color: #1074b91f;
+  --mat-menu-item-hover-state-layer-color: #82176d14;
+  --mat-menu-item-focus-state-layer-color: #82176d1f;
 
   // Keeps Font Awesome icons centred in the Material icon box, which clips them otherwise
   .mat-icon {
@@ -140,8 +140,8 @@
 }
 
 .dark-theme .mat-mdc-menu-panel.mifosx-toolbar-menu {
-  --mat-menu-item-hover-state-layer-color: #5ba2ec14;
-  --mat-menu-item-focus-state-layer-color: #5ba2ec1f;
+  --mat-menu-item-hover-state-layer-color: #c46bb714;
+  --mat-menu-item-focus-state-layer-color: #c46bb71f;
 }
 
 // Reports and Admin also open beside the Institution menu instead of under the toolbar,

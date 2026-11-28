@@ -79,3 +79,6 @@ scripts/
 
 # Scaffold documents shared across openMF repositories: keep them as provided
 /SECURITY.md
+
+# Seam Financials build output
+/dist-seam

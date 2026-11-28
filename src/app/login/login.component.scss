@@ -17,7 +17,7 @@
     font-weight: 400;
 
     a {
-      color: var(--md-sys-color-primary, #1074b9);
+      color: var(--md-sys-color-primary, #82176d);
       text-decoration: none;
       font-weight: 500;
 
@@ -350,8 +350,8 @@
       transition: all 0.3s ease;
 
       &:hover {
-        background: #1074b914;
-        color: var(--md-sys-color-primary, #1074b9);
+        background: #82176d14;
+        color: var(--md-sys-color-primary, #82176d);
       }
 
       mat-icon {
@@ -539,7 +539,7 @@
 
 .resource-button {
   font-size: 0.875rem;
-  color: var(--md-sys-color-primary, #1074b9);
+  color: var(--md-sys-color-primary, #82176d);
   transition: all 0.2s ease;
 
   fa-icon {
@@ -548,7 +548,7 @@
   }
 
   &:hover {
-    background: #1074b914;
+    background: #82176d14;
 
     fa-icon {
       opacity: 1;
@@ -596,7 +596,7 @@
 
     .menu-icon {
       margin-right: 0.75rem;
-      color: var(--md-sys-color-primary, #1074b9);
+      color: var(--md-sys-color-primary, #82176d);
       opacity: 0.7;
     }
 

@@ -16,8 +16,8 @@ table {
 
     &:hover {
       cursor: pointer;
-      background-color: color-mix(in srgb, var(--md-sys-color-primary, #1074b9) 8%, transparent);
-      box-shadow: inset 4px 0 0 var(--md-sys-color-primary, #1074b9);
+      background-color: color-mix(in srgb, var(--md-sys-color-primary, #82176d) 8%, transparent);
+      box-shadow: inset 4px 0 0 var(--md-sys-color-primary, #82176d);
     }
 
     @media (prefers-reduced-motion: reduce) {

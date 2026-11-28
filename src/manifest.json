@@ -1,12 +1,12 @@
 {
-  "short_name": "Mifos® X",
-  "name": "Mifos® X Web App",
+  "short_name": "Seam Financials",
+  "name": "Seam Financials",
   "start_url": "/",
   "scope": "/",
-  "theme_color": "#fff",
+  "theme_color": "#82176d",
   "background_color": "#fff",
   "display": "standalone",
-  "description": "Mifos® X Web App is the default web application built on top of the Apache Fineract® platform for the Mifos® user community leveraging the popular Angular framework.",
+  "description": "Seam Financials: SACCO and microfinance core banking by Seamline Innovations, built on Apache Fineract®.",
   "icons": [
     {
       "src": "assets/images/MifosX_logo.png",
