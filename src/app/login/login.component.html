@@ -9,55 +9,8 @@
 <div class="login-wrapper">
   <!-- Left Panel - Hero Section (Hidden on tablet and mobile) -->
   <div class="hero-panel hide-lt-lg" [class.production-mode]="productionMode">
-    <div class="hero-overlay"></div>
-    <div class="hero-content">
-      <!-- Default Mode: Full content -->
-      @if (!productionMode) {
-        <div class="hero-text">
-          <h1 class="hero-title">{{ 'APP_NAME' | translate }}</h1>
-          <p class="hero-subtitle">
-            {{ 'labels.text.A' | translate }}
-            <span class="hero-highlight">{{ 'labels.text.global community' | translate }}</span>
-            {{ 'labels.text.elimination of poverty' | translate }}
-          </p>
-          <div class="hero-features">
-            <div class="feature-item">
-              <fa-icon icon="shield-alt" class="feature-icon"></fa-icon>
-              <span class="feature-text">{{ 'labels.heading.Secure & Reliable' | translate }}</span>
-            </div>
-            <div class="feature-item">
-              <fa-icon icon="users" class="feature-icon"></fa-icon>
-              <span class="feature-text">{{ 'labels.heading.Community Driven' | translate }}</span>
-            </div>
-            <div class="feature-item">
-              <fa-icon icon="globe" class="feature-icon"></fa-icon>
-              <span class="feature-text">{{ 'labels.heading.Global Impact' | translate }}</span>
-            </div>
-          </div>
-          <div class="hero-links">
-            <a [href]="'mifosHome' | documentationLink" target="_blank" rel="noopener noreferrer" class="hero-link">
-              {{ 'labels.text.Mifos Initiative' | translate }}
-              <fa-icon icon="external-link-alt" size="sm"></fa-icon>
-            </a>
-            <a
-              [href]="'mifosVolunteer' | documentationLink"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="hero-link"
-            >
-              {{ 'labels.text.Get involved' | translate }}
-              <fa-icon icon="external-link-alt" size="sm"></fa-icon>
-            </a>
-          </div>
-        </div>
-      }
-      <!-- Production Mode: Minimal branding at bottom -->
-      @if (productionMode) {
-        <div class="hero-branding-bottom">
-          <h1 class="hero-title-minimal">{{ 'APP_NAME' | translate }}</h1>
-        </div>
-      }
-    </div>
+    <!-- Seam Financials: brand panel, as on Seam Bima and Seam Grower -->
+    <mifosx-seam-login-hero></mifosx-seam-login-hero>
   </div>
 
   <!-- Right Panel - Login Form -->
@@ -99,6 +52,7 @@
             />
           }
         </div>
+        <h2 class="seam-sign-in">Sign in</h2>
 
         <!-- Form Section -->
         <div class="form-section">
@@ -122,6 +76,8 @@
             <mifosx-two-factor-authentication></mifosx-two-factor-authentication>
           }
         </div>
+
+        <mifosx-seam-login-notes></mifosx-seam-login-notes>
 
         @if (displayBackendInfo) {
           <mifosx-connection-card [server]="server" [tenant]="tenantIdentifier"></mifosx-connection-card>

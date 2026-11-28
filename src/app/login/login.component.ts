@@ -7,6 +7,8 @@
  */
 
 /** Angular Imports */
+import { SeamLoginHeroComponent } from '../seam/shared/seam-login-hero.component';
+import { SeamLoginNotesComponent } from '../seam/shared/seam-login-notes.component';
 import { ChangeDetectionStrategy, Component, OnInit, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -59,7 +61,9 @@ import { sanitizeReturnUrl } from '../core/utils/return-url.utils';
     MatMenu,
     MatMenuItem,
     M3IconComponent,
-    ConnectionCardComponent
+    ConnectionCardComponent,
+    SeamLoginHeroComponent,
+    SeamLoginNotesComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
