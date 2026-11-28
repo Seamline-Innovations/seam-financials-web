@@ -84,7 +84,7 @@
     <mat-progress-bar mode="indeterminate" aria-label="Reading the file"></mat-progress-bar>
   }
   <div class="actions end">
-    <a mat-button routerLink="/sacco/checkoff">Cancel</a>
+    <button type="button" mat-button routerLink="/sacco/checkoff">Cancel</button>
     <button mat-flat-button color="primary" [disabled]="!canUpload" (click)="upload()">
       <mat-icon>fact_check</mat-icon> {{ uploading() ? 'Reading the file…' : 'Check the file' }}
     </button>

@@ -23,7 +23,8 @@ NAME = "Seam Financials"
 
 # Plum (brand) primary, orange accent. Dark mode uses lighter plum so it reads on dark backgrounds.
 PRIMARY = {"5ba2ec": "c46bb7", "1074b9": "82176d", "004989": "5a0f4b"}
-DARK_PRIMARY = {"100": "#f0cbe9", "500": "#d47cc4", "700": "#b04a9c"}
+# Dark mode: a deeper plum than the first choice (#d47cc4 was garish on the toolbar); white text on 500 is 5.3:1.
+DARK_PRIMARY = {"100": "#e7a6dc", "500": "#a8459a", "700": "#82176d"}
 ACCENT = {"e7ffa5": "fad3c8", "b4d575": "e34b2a", "83a447": "b3361c"}
 
 # Translation sections that carry upstream attribution and licensing: kept verbatim.

@@ -1,9 +1,9 @@
 <mifosx-seam-page-header
   description="Every check-off file received from employers, with what was posted and what is still to resolve."
 >
-  <a actions mat-flat-button color="primary" routerLink="/sacco/checkoff/upload"
-    ><mat-icon>upload_file</mat-icon> Upload remittance</a
-  >
+  <button type="button" actions mat-flat-button color="primary" routerLink="/sacco/checkoff/upload">
+    <mat-icon>upload_file</mat-icon> Upload remittance
+  </button>
 </mifosx-seam-page-header>
 
 <div class="pickers">
@@ -32,7 +32,9 @@
     <mat-icon>inbox</mat-icon>
     <h2>No remittances yet</h2>
     <p>When an employer sends money and its file, upload the file here to match it to members and post it.</p>
-    <a mat-stroked-button routerLink="/sacco/checkoff/upload"><mat-icon>upload_file</mat-icon> Upload remittance</a>
+    <button type="button" mat-stroked-button routerLink="/sacco/checkoff/upload">
+      <mat-icon>upload_file</mat-icon> Upload remittance
+    </button>
   </mat-card>
 } @else {
   <div class="cards">

@@ -97,7 +97,9 @@
               <p class="sasra-summary">{{ r.headline.summary }}</p>
             </mat-card-content>
             <mat-card-actions align="end">
-              <a mat-button [routerLink]="['return', r.code]" [queryParams]="{ asAt: asAtIso }">Open</a>
+              <button type="button" mat-button [routerLink]="['return', r.code]" [queryParams]="{ asAt: asAtIso }">
+                Open
+              </button>
               <button mat-stroked-button type="button" (click)="download(r)" [disabled]="downloading() !== null">
                 <mat-icon>download</mat-icon>
                 {{ downloading() === r.code ? 'Preparing…' : 'Download' }}

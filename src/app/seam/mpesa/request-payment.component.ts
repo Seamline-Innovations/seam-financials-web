@@ -166,7 +166,7 @@ import { MpesaStatusChipComponent } from './status-chip.component';
             }
             <div class="actions">
               <button mat-stroked-button type="button" (click)="reset()">New request</button>
-              <a mat-button routerLink="../payments">See payments</a>
+              <button type="button" mat-button routerLink="../payments">See payments</button>
             </div>
           </mat-card-content>
         </mat-card>

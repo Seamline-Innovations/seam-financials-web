@@ -103,7 +103,9 @@ import { MpesaStatusChipComponent } from './status-chip.component';
               <p class="error">{{ p.lastError }}</p>
             }
             @if (p.status === 'IN_SUSPENSE') {
-              <a mat-stroked-button routerLink="../suspense">Allocate it from the suspense queue</a>
+              <button type="button" mat-stroked-button routerLink="../suspense">
+                Allocate it from the suspense queue
+              </button>
             }
           </mat-card-content>
         </mat-card>

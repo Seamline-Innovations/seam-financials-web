@@ -41,22 +41,22 @@ import { PaymentRowComponent } from './payment-card.component';
             }
           }
         </div>
-        <a actions mat-flat-button color="primary" routerLink="request">
+        <button type="button" actions mat-flat-button color="primary" routerLink="request">
           <mat-icon>phone_iphone</mat-icon>
           Request payment (STK push)
-        </a>
-        <a actions mat-stroked-button routerLink="simulate">
+        </button>
+        <button type="button" actions mat-stroked-button routerLink="simulate">
           <mat-icon>science</mat-icon>
           Simulate Paybill payment
-        </a>
-        <a actions mat-stroked-button routerLink="payments">
+        </button>
+        <button type="button" actions mat-stroked-button routerLink="payments">
           <mat-icon>list</mat-icon>
           All payments
-        </a>
-        <a actions mat-stroked-button routerLink="suspense">
+        </button>
+        <button type="button" actions mat-stroked-button routerLink="suspense">
           <mat-icon>inbox</mat-icon>
           Suspense queue
-        </a>
+        </button>
       </mifosx-seam-page-header>
 
       @if (loading() && !status()) {
@@ -118,7 +118,7 @@ import { PaymentRowComponent } from './payment-card.component';
             <mifosx-seam-mpesa-payment-row [payment]="p" [showActions]="false"></mifosx-seam-mpesa-payment-row>
           }
           @if (recent().length) {
-            <a mat-button routerLink="payments">See all payments</a>
+            <button type="button" mat-button routerLink="payments">See all payments</button>
           }
         </mat-card-content>
       </mat-card>

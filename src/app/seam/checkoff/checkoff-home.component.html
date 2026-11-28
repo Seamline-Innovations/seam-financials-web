@@ -1,8 +1,12 @@
 <mifosx-seam-page-header
   description="Employers deduct members' loan repayments, shares and deposits from salaries. Send each employer its demand schedule, then upload what they remit and post it to members' accounts."
 >
-  <a actions mat-stroked-button routerLink="batches"><mat-icon>history</mat-icon> All remittances</a>
-  <a actions mat-flat-button color="primary" routerLink="upload"><mat-icon>upload_file</mat-icon> Upload remittance</a>
+  <button type="button" actions mat-stroked-button routerLink="batches">
+    <mat-icon>history</mat-icon> All remittances
+  </button>
+  <button type="button" actions mat-flat-button color="primary" routerLink="upload">
+    <mat-icon>upload_file</mat-icon> Upload remittance
+  </button>
 </mifosx-seam-page-header>
 
 @if (loading()) {
@@ -62,12 +66,18 @@
           }
         </div>
         <div class="card-actions">
-          <a mat-stroked-button [routerLink]="['employers', e.id]" [queryParams]="{ month: month }">
+          <button type="button" mat-stroked-button [routerLink]="['employers', e.id]" [queryParams]="{ month: month }">
             <mat-icon>receipt_long</mat-icon> Demand schedule
-          </a>
-          <a mat-button color="primary" routerLink="upload" [queryParams]="{ employerId: e.id, month: month }">
+          </button>
+          <button
+            type="button"
+            mat-button
+            color="primary"
+            routerLink="upload"
+            [queryParams]="{ employerId: e.id, month: month }"
+          >
             <mat-icon>upload_file</mat-icon> Upload
-          </a>
+          </button>
         </div>
       </mat-card>
     }

@@ -10,7 +10,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
  *
  *   <mifosx-seam-page-header description="...">
  *     <span context>...chips...</span>
- *     <a actions mat-stroked-button ...>...</a>
+ *     <button type="button" actions mat-stroked-button ...>...</button>
  *   </mifosx-seam-page-header>
  */
 @Component({

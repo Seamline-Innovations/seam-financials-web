@@ -36,13 +36,14 @@
     <button mat-flat-button color="primary" (click)="download()" [disabled]="busy() !== null || s.lines.length === 0">
       <mat-icon>download</mat-icon> {{ busy() === 'download' ? 'Preparing…' : 'Download Excel' }}
     </button>
-    <a
+    <button
+      type="button"
       mat-stroked-button
       routerLink="/sacco/checkoff/upload"
       [queryParams]="{ employerId: s.employerId, month: s.month }"
     >
       <mat-icon>upload_file</mat-icon> Upload remittance
-    </a>
+    </button>
     <button mat-button (click)="refresh()" [disabled]="busy() !== null">
       <mat-icon>sync</mat-icon> {{ busy() === 'refresh' ? 'Rebuilding…' : 'Rebuild from Fineract' }}
     </button>
