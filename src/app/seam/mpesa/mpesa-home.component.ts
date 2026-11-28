@@ -172,6 +172,10 @@ import { PaymentRowComponent } from './payment-card.component';
         text-decoration: none;
         color: inherit;
       }
+      /* The dark theme colours every link blue (!important); these tiles are cards, not text links. */
+      :host-context(.dark-theme) a.tile-link:any-link {
+        color: inherit !important;
+      }
       .label {
         font-size: 13px;
         opacity: 0.75;
