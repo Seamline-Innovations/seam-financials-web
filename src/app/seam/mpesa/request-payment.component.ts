@@ -11,7 +11,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
-import { RouterLink } from '@angular/router';
+import { RouterLink, ActivatedRoute } from '@angular/router';
 import { Subscription, interval, switchMap } from 'rxjs';
 
 import { MemberPickerComponent } from './member-picker.component';
@@ -49,7 +49,15 @@ import { MpesaStatusChipComponent } from './status-chip.component';
         <mat-card>
           <mat-card-content>
             <form [formGroup]="form" (ngSubmit)="send()">
-              <mifosx-seam-member-picker (picked)="memberPicked($event)"></mifosx-seam-member-picker>
+              @if (member(); as m) {
+                <p class="chosen">
+                  Paying: <strong>{{ m.name }}</strong
+                  >{{ m.memberNumber ? ' · ' + m.memberNumber : '' }}
+                  <button mat-button type="button" (click)="memberPicked(null)">Change</button>
+                </p>
+              } @else {
+                <mifosx-seam-member-picker (picked)="memberPicked($event)"></mifosx-seam-member-picker>
+              }
 
               @if (targetsLoading()) {
                 <mat-progress-bar mode="indeterminate"></mat-progress-bar>
@@ -175,6 +183,13 @@ import { MpesaStatusChipComponent } from './status-chip.component';
   `,
   styles: [
     `
+      .chosen {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 0 0 12px;
+      }
       .page {
         max-width: 78rem;
         width: 90%;
@@ -241,6 +256,7 @@ export class RequestPaymentComponent implements OnDestroy {
   private mpesa = inject(MpesaService);
   private destroyRef = inject(DestroyRef);
   private fb = inject(FormBuilder);
+  private route = inject(ActivatedRoute);
   private poll?: Subscription;
 
   readonly form = this.fb.nonNullable.group({
@@ -284,6 +300,22 @@ export class RequestPaymentComponent implements OnDestroy {
     this.form.statusChanges.subscribe(() => this.formValid.set(this.form.valid));
     this.mpesa.status().subscribe({ next: (s) => this.mode.set(s.mode), error: () => this.mode.set(null) });
     this.destroyRef.onDestroy(() => this.poll?.unsubscribe());
+    this.preselect();
+  }
+
+  /** Opened from a member's page (?member=&name=&no=): start with that member chosen. */
+  private preselect(): void {
+    const q = this.route.snapshot.queryParamMap;
+    const id = Number(q.get('member'));
+    if (id > 0) {
+      this.memberPicked({
+        clientId: id,
+        name: q.get('name') ?? 'Member',
+        memberNumber: q.get('no'),
+        mobile: null,
+        officeId: 0
+      });
+    }
   }
 
   memberPicked(m: Member | null): void {

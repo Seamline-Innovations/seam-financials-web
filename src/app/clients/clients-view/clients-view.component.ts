@@ -7,6 +7,7 @@
  */
 
 /** Angular Imports */
+import { SeamMemberActionsComponent } from 'app/seam/shared/seam-member-actions.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { environment } from '../../../environments/environment';
@@ -49,6 +50,7 @@ import { AccountHeaderComponent } from 'app/shared/account-header/account-header
   templateUrl: './clients-view.component.html',
   styleUrls: ['./clients-view.component.scss'],
   imports: [
+    SeamMemberActionsComponent,
     ...STANDALONE_SHARED_IMPORTS,
     AccountHeaderComponent,
     MatCardMdImage,

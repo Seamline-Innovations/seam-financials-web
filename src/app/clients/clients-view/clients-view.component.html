@@ -407,6 +407,15 @@
   </mat-menu>
 
   <mat-card-content>
+    <!-- Seam Financials: the everyday tasks for this member, one click away -->
+    @if (isActive()) {
+      <mifosx-seam-member-actions
+        [clientId]="clientViewData.id"
+        [name]="clientViewData.displayName"
+        [memberNumber]="clientViewData.externalId"
+        [accountNo]="clientViewData.accountNo"
+      ></mifosx-seam-member-actions>
+    }
     <nav mat-tab-nav-bar class="navigation-tabs tabs-redesign" [tabPanel]="tabPanel">
       <a
         mat-tab-link

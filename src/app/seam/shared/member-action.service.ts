@@ -17,7 +17,8 @@ import { Subject, Subscription, debounceTime, distinctUntilChanged, map, of, swi
 /** What the person wants to do once they have chosen a member. */
 export type MemberAction = 'deposit' | 'loan';
 
-interface Member {
+/** A member as the dialog shows it. */
+export interface Member {
   id: number;
   displayName: string;
   externalId?: string;
@@ -152,7 +153,8 @@ const COPY: Record<MemberAction, { title: string; hint: string }> = {
 export class MemberActionDialogComponent implements OnDestroy {
   private http = inject(HttpClient);
   private dialogRef = inject(MatDialogRef<MemberActionDialogComponent, string[]>);
-  readonly action = inject<MemberAction>(MAT_DIALOG_DATA);
+  private readonly data = inject<MemberAction | { action: MemberAction; member: Member }>(MAT_DIALOG_DATA);
+  readonly action: MemberAction = typeof this.data === 'string' ? this.data : this.data.action;
   readonly copy = COPY[this.action];
 
   readonly query = signal('');
@@ -202,6 +204,13 @@ export class MemberActionDialogComponent implements OnDestroy {
         this.error.set('The search could not be run. Check the connection and try again.');
       }
     });
+
+  constructor() {
+    // Opened from a member's own page: start at the account step.
+    if (typeof this.data !== 'string') {
+      this.choose(this.data.member);
+    }
+  }
 
   search(text: string): void {
     this.query.set(text);
@@ -258,8 +267,26 @@ export class MemberActionService {
   private router = inject(Router);
 
   start(action: MemberAction): void {
+    this.open(action);
+  }
+
+  /** The same task for a member already chosen (e.g. from the member's own page). */
+  startForMember(action: MemberAction, member: Member): void {
+    if (action === 'loan') {
+      void this.router.navigate([
+        '/clients',
+        String(member.id),
+        'loans-accounts',
+        'create'
+      ]);
+      return;
+    }
+    this.open({ action, member });
+  }
+
+  private open(data: MemberAction | { action: MemberAction; member: Member }): void {
     this.dialog
-      .open(MemberActionDialogComponent, { data: action, autoFocus: 'first-tabbable', maxWidth: '96vw' })
+      .open(MemberActionDialogComponent, { data, autoFocus: 'first-tabbable', maxWidth: '96vw' })
       .afterClosed()
       .subscribe((route?: string[]) => {
         if (route) {
