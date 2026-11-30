@@ -24,7 +24,8 @@
         <!-- TODO: Decision to be taken on providing this feature -->
         <img src="assets/images/user_placeholder.png" alt="app-user-photo" />
       </div>
-      <span class="app-user-name mb-05"> {{ tenantIdentifier }} / {{ username }} </span>
+      <!-- Seam Financials: the user name; the tenant in the tooltip. -->
+      <span class="app-user-name mb-05" [title]="tenantIdentifier + ' / ' + username">{{ username }}</span>
       <div #userPanel class="app-user-controls">
         <button
           class="xs-button"

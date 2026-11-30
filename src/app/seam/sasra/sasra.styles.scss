@@ -86,7 +86,7 @@
   padding: 24px 16px;
   text-align: center;
   border: 1px solid var(--sasra-rule);
-  border-radius: 8px;
+  border-radius: 4px;
 
   mat-progress-bar {
     width: 100%;
@@ -114,27 +114,6 @@
 
   mat-card-content {
     flex: 1;
-  }
-
-  &.status-breach,
-  &.status-unreconciled {
-    border-left: 4px solid currentcolor;
-  }
-
-  &.status-breach {
-    border-left-color: var(--sasra-bad);
-  }
-
-  &.status-unreconciled {
-    border-left-color: var(--sasra-warn);
-  }
-
-  &.status-compliant {
-    border-left: 4px solid var(--sasra-ok);
-  }
-
-  &.status-information {
-    border-left: 4px solid var(--sasra-info);
   }
 }
 
@@ -206,7 +185,7 @@
   padding: 8px 16px;
   color: var(--sasra-muted);
   background: var(--sasra-tint);
-  border-radius: 8px;
+  border-radius: 4px;
   font-size: 13px;
 
   mat-icon {
@@ -229,7 +208,7 @@
 .sasra-test {
   padding: 16px;
   border: 1px solid var(--sasra-rule);
-  border-radius: 8px;
+  border-radius: 4px;
 
   &.informational {
     border-style: dashed;
@@ -320,7 +299,7 @@
   max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--sasra-rule);
-  border-radius: 8px;
+  border-radius: 4px;
 }
 
 .sasra-table {
@@ -369,7 +348,7 @@
 .sasra-loan {
   padding: 12px 16px;
   border: 1px solid var(--sasra-rule);
-  border-radius: 8px;
+  border-radius: 4px;
 }
 
 .sasra-loan-head {

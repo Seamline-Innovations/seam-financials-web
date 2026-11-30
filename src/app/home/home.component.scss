@@ -7,7 +7,9 @@
  */
 
 .container {
-  max-width: 37rem;
+  // Seam Financials: the app's full content width (was 37rem), so the tasks use the space.
+  max-width: 78rem;
+  width: 90%;
 
   .title {
     font-size: 1.25rem;

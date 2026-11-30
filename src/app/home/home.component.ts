@@ -41,9 +41,8 @@ import { TranslateService } from '@ngx-translate/core';
 /** Custom Components */
 import { NextStepDialogComponent } from '../configuration-wizard/next-step-dialog/next-step-dialog.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatCardImage } from '@angular/material/card';
-import { MatAutocompleteTrigger, MatAutocomplete, MatOption } from '@angular/material/autocomplete';
-import { AsyncPipe } from '@angular/common';
+import { MatCard, MatCardContent } from '@angular/material/card';
+import { MatOption } from '@angular/material/autocomplete';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /**
@@ -57,13 +56,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   imports: [
     SeamHomeComponent,
     ...STANDALONE_SHARED_IMPORTS,
-    FaIconComponent,
-    MatCardHeader,
-    MatCardTitle,
-    MatAutocompleteTrigger,
-    MatAutocomplete,
-    MatCardImage,
-    AsyncPipe
+    FaIconComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

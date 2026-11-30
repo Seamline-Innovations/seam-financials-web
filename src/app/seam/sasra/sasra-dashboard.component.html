@@ -63,7 +63,7 @@
       </p>
       <div class="sasra-cards">
         @for (r of s.returns; track r.code) {
-          <mat-card appearance="outlined" class="sasra-card" [class]="'status-' + r.status">
+          <mat-card class="sasra-card">
             <mat-card-header>
               <mat-card-title>{{ r.title }}</mat-card-title>
               <mat-card-subtitle>{{ r.formReference }} · {{ r.frequency }}</mat-card-subtitle>

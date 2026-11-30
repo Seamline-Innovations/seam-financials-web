@@ -63,9 +63,15 @@ const COPY: Record<MemberAction, { title: string; hint: string }> = {
       @if (!member()) {
         <p class="hint">{{ copy.hint }}</p>
         <mat-form-field appearance="outline" class="full">
-          <mat-label>Member name, member number (e.g. M1001) or account number</mat-label>
+          <mat-label>Name, member number or account number</mat-label>
           <mat-icon matPrefix>search</mat-icon>
-          <input matInput [ngModel]="query()" (ngModelChange)="search($event)" cdkFocusInitial autocomplete="off" />
+          <input
+            matInput
+            [ngModel]="query()"
+            (ngModelChange)="search($event)"
+            placeholder="e.g. M1001 or Wanjiru"
+            autocomplete="off"
+          />
         </mat-form-field>
         @if (loading()) {
           <mat-progress-bar mode="indeterminate"></mat-progress-bar>
@@ -253,7 +259,7 @@ export class MemberActionService {
 
   start(action: MemberAction): void {
     this.dialog
-      .open(MemberActionDialogComponent, { data: action, autoFocus: 'dialog', maxWidth: '96vw' })
+      .open(MemberActionDialogComponent, { data: action, autoFocus: 'first-tabbable', maxWidth: '96vw' })
       .afterClosed()
       .subscribe((route?: string[]) => {
         if (route) {

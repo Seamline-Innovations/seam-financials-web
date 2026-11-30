@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCard } from '@angular/material/card';
 import { HasPermissionDirective } from 'app/directives/has-permission/has-permission.directive';
 import { CheckerInboxCountService } from 'app/tasks/checker-inbox-count.service';
 import { MemberAction, MemberActionService } from './member-action.service';
@@ -30,55 +31,62 @@ interface QuickAction {
     RouterLink,
     MatIcon,
     MatButtonModule,
+    MatCard,
     HasPermissionDirective
   ],
   template: `
     <section class="seam-home">
-      <form class="search" role="search" (ngSubmit)="search()">
-        <mat-icon aria-hidden="true">search</mat-icon>
-        <input
-          name="q"
-          [ngModel]="query()"
-          (ngModelChange)="query.set($event)"
-          placeholder="Find a member: name, member number (e.g. M1001) or account number"
-          aria-label="Find a member"
-          autocomplete="off"
-        />
-        <button mat-flat-button color="primary" type="submit" [disabled]="!query().trim()">Search</button>
-      </form>
+      <mat-card class="search-card">
+        <form class="search" role="search" (ngSubmit)="search()">
+          <mat-icon aria-hidden="true">search</mat-icon>
+          <input
+            name="q"
+            [ngModel]="query()"
+            (ngModelChange)="query.set($event)"
+            placeholder="Find a member: name, member number (e.g. M1001) or account number"
+            aria-label="Find a member"
+            autocomplete="off"
+          />
+          <button mat-flat-button color="primary" type="submit" [disabled]="!query().trim()">Search</button>
+        </form>
+      </mat-card>
 
       <h2 class="tasks-title">What would you like to do?</h2>
       <div class="tasks">
         @for (t of actions; track t.label) {
           @if (t.link) {
-            <a *mifosxHasPermission="t.permission" class="task" [routerLink]="t.link">
-              <span class="icon"
-                ><mat-icon aria-hidden="true">{{ t.icon }}</mat-icon></span
-              >
-              <span class="text">
-                <span class="label"
-                  >{{ t.label }}
-                  @if (t.badge && checkerCount.count()) {
-                    <span class="count">{{ checkerCount.count() }}</span>
-                  }
+            <a *mifosxHasPermission="t.permission" class="task-link" [routerLink]="t.link">
+              <mat-card class="task">
+                <span class="icon"
+                  ><mat-icon aria-hidden="true">{{ t.icon }}</mat-icon></span
+                >
+                <span class="text">
+                  <span class="label"
+                    >{{ t.label }}
+                    @if (t.badge && checkerCount.count()) {
+                      <span class="count">{{ checkerCount.count() }}</span>
+                    }
+                  </span>
+                  <span class="hint">{{ t.hint }}</span>
                 </span>
-                <span class="hint">{{ t.hint }}</span>
-              </span>
+              </mat-card>
             </a>
           } @else {
             <button
               *mifosxHasPermission="t.permission"
               type="button"
-              class="task"
+              class="task-link"
               (click)="memberAction.start(t.action!)"
             >
-              <span class="icon"
-                ><mat-icon aria-hidden="true">{{ t.icon }}</mat-icon></span
-              >
-              <span class="text">
-                <span class="label">{{ t.label }}</span>
-                <span class="hint">{{ t.hint }}</span>
-              </span>
+              <mat-card class="task">
+                <span class="icon"
+                  ><mat-icon aria-hidden="true">{{ t.icon }}</mat-icon></span
+                >
+                <span class="text">
+                  <span class="label">{{ t.label }}</span>
+                  <span class="hint">{{ t.hint }}</span>
+                </span>
+              </mat-card>
             </button>
           }
         }
@@ -88,17 +96,13 @@ interface QuickAction {
   styles: [
     `
       .seam-home {
-        margin: 0 0 24px;
+        margin: 8px 0 24px;
       }
       .search {
         display: flex;
         align-items: center;
         gap: 12px;
         padding: 8px 8px 8px 16px;
-        border-radius: 14px;
-        background: var(--md-sys-color-surface-container-low, #fff);
-        border: 1px solid rgb(127 127 127 / 25%);
-        box-shadow: 0 2px 10px rgb(58 10 48 / 6%);
       }
       .search mat-icon {
         opacity: 0.6;
@@ -121,33 +125,32 @@ interface QuickAction {
       }
       .tasks {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 12px;
       }
-      .task {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 16px;
-        border-radius: 14px;
-        border: 1px solid rgb(127 127 127 / 22%);
-        background: var(--md-sys-color-surface-container-low, #fff);
+      .task-link {
+        display: block;
+        padding: 0;
+        border: 0;
+        background: none;
         color: inherit;
         font: inherit;
         text-align: left;
         text-decoration: none;
         cursor: pointer;
-        transition:
-          border-color 0.15s,
-          box-shadow 0.15s;
       }
-      .task:hover {
-        border-color: #82176d;
-        box-shadow: 0 4px 14px rgb(130 23 109 / 12%);
-      }
-      .task:focus-visible {
+      .task-link:focus-visible {
         outline: 2px solid #82176d;
         outline-offset: 2px;
+      }
+      .task {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 14px;
+        height: 100%;
+        padding: 16px;
+        box-sizing: border-box;
       }
       .icon {
         display: inline-flex;
@@ -156,7 +159,7 @@ interface QuickAction {
         flex: none;
         width: 44px;
         height: 44px;
-        border-radius: 12px;
+        border-radius: 4px;
         color: #82176d;
         background: rgb(130 23 109 / 10%);
       }
@@ -174,6 +177,16 @@ interface QuickAction {
         font-size: 12.5px;
         opacity: 0.7;
       }
+      @media (max-width: 959px) {
+        .tasks {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 599px) {
+        .tasks {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
       .count {
         margin-left: 6px;
         padding: 1px 7px;
@@ -187,7 +200,7 @@ interface QuickAction {
         color: #e7a6dc;
         background: rgb(231 166 220 / 14%);
       }
-      :host-context(.dark-theme) a.task:any-link {
+      :host-context(.dark-theme) a.task-link:any-link {
         color: inherit !important;
       }
     `
