@@ -66,7 +66,8 @@ export const environment = {
     scope: loadedEnv.oauthScope || ''
   },
   /** Feature flag for Remember Me functionality */
-  enableRememberMe: false,
+  // Seam Financials: set per deployment (MIFOS_ENABLE_REMEMBER_ME=true shows "Keep me signed in on this device").
+  enableRememberMe: loadedEnv['enableRememberMe'] === 'true' || loadedEnv['enableRememberMe'] === true,
   warningDialog: {
     title: 'Warning',
     content:

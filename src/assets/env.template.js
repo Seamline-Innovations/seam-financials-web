@@ -72,6 +72,9 @@
   // Time in milliseconds for Session idle timeout, default 300000 seconds
   window['env']['sessionIdleTimeout'] = '$MIFOS_SESSION_IDLE_TIMEOUT';
 
+  // Seam Financials: offer "Keep me signed in on this device" (sign-in kept across tabs and browser restarts)
+  window['env']['enableRememberMe'] = '$MIFOS_ENABLE_REMEMBER_ME';
+
   // OAuth Server Enabled
   window['env']['oauthServerEnabled'] = '$MIFOS_OAUTH_SERVER_ENABLED';
 

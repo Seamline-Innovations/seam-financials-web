@@ -133,7 +133,8 @@ export class LoginFormComponent implements OnInit {
           Validators.minLength(environment.minPasswordLength)
         ]
       ],
-      remember: false
+      // Seam Financials: ticked by default where the deployment offers it.
+      remember: this.enableRememberMe
     });
   }
 

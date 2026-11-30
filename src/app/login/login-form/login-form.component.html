@@ -80,6 +80,11 @@
         <mat-progress-bar mode="indeterminate" class="login-progress"></mat-progress-bar>
       }
 
+      <!-- Seam Financials: keep the sign-in on this device (deployments that enable it) -->
+      @if (enableRememberMe) {
+        <mat-checkbox formControlName="remember" class="remember-me">Keep me signed in on this device</mat-checkbox>
+      }
+
       <!-- Submit Button -->
       <mifosx-m3-button
         variant="filled"
