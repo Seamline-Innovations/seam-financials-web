@@ -69,7 +69,7 @@ const COPY: Record<MemberAction, { title: string; hint: string }> = {
             matInput
             [ngModel]="query()"
             (ngModelChange)="search($event)"
-            placeholder="e.g. M1001 or Wanjiru"
+            placeholder="e.g. M1001 or Otieno"
             autocomplete="off"
           />
         </mat-form-field>
