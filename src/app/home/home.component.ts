@@ -7,6 +7,7 @@
  */
 
 /** Angular Imports */
+import { SeamHomeComponent } from 'app/seam/shared/seam-home.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -54,6 +55,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss'],
   imports: [
+    SeamHomeComponent,
     ...STANDALONE_SHARED_IMPORTS,
     FaIconComponent,
     MatCardHeader,

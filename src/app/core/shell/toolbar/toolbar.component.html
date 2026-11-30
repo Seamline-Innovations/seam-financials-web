@@ -35,7 +35,8 @@
     </button>
   }
 
-  <div class="tab-nav-bar">
+  <!-- Seam Financials: everything is in the side menu; the module dropdowns stay in the page (wizard tour refers to them) but hidden. -->
+  <div class="tab-nav-bar" [style.display]="'none'">
     <a
       #institution
       class="tab-link"

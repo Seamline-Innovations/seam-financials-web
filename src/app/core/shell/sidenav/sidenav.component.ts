@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { SeamNavComponent } from 'app/seam/shared/seam-nav.component';
 import { CheckerInboxCountService } from 'app/tasks/checker-inbox-count.service';
 import { environment } from 'environments/environment';
 /** Angular Imports */
@@ -20,9 +21,8 @@ import {
   AfterViewInit,
   inject
 } from '@angular/core';
-import { MatBadge } from '@angular/material/badge';
 import { MatDialog } from '@angular/material/dialog';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 /** Custom Components */
 import { KeyboardShortcutsDialogComponent } from 'app/shared/keyboard-shortcuts-dialog/keyboard-shortcuts-dialog.component';
@@ -40,10 +40,6 @@ import { NgClass } from '@angular/common';
 import { MatIconButton, MatButton } from '@angular/material/button';
 import { MatTooltip } from '@angular/material/tooltip';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { MatDivider } from '@angular/material/divider';
-import { MatNavList, MatListItem } from '@angular/material/list';
-import { MatIcon } from '@angular/material/icon';
-import { MatLine } from '@angular/material/grid-list';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { remittanceConfig } from '../../../remittances/remittance.config';
 import { LogoutDialogComponent } from 'app/shared/logout-dialog/logout-dialog.component';
@@ -58,18 +54,12 @@ import { catchError, finalize, of, take } from 'rxjs';
   templateUrl: './sidenav.component.html',
   styleUrls: ['./sidenav.component.scss'],
   imports: [
+    SeamNavComponent,
     ...STANDALONE_SHARED_IMPORTS,
     NgClass,
     MatIconButton,
     MatTooltip,
-    FaIconComponent,
-    MatDivider,
-    MatNavList,
-    MatListItem,
-    RouterLinkActive,
-    MatBadge,
-    MatIcon,
-    MatLine
+    FaIconComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

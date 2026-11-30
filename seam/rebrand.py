@@ -222,6 +222,43 @@ def rebrand_loaders() -> None:
         index.write_text(out, encoding="utf-8")
 
 
+# ---- SACCO words (English): a SACCO has members, not clients. Values only; keys, code and attribution stay.
+SACCO_TERMS = [
+    (re.compile(r"\bClients\b"), "Members"),
+    (re.compile(r"\bClient\b"), "Member"),
+    (re.compile(r"\bclients\b"), "members"),
+    (re.compile(r"\bclient\b"), "member"),
+]
+
+
+def rebrand_sacco_terms() -> int:
+    file = ROOT / "src/assets/translations/en-US.json"
+    raw = file.read_text(encoding="utf-8")
+    data = json.loads(raw)
+    changed = 0
+
+    def walk(node, path):
+        nonlocal changed
+        for key, value in node.items():
+            here = path + (key,)
+            if isinstance(value, dict):
+                if here[:2] not in KEEP_SECTIONS:
+                    walk(value, here)
+            elif isinstance(value, str) and re.search(r"\b[Cc]lients?\b", value) and "mifos" not in value.lower():
+                out = value
+                for pattern, replacement in SACCO_TERMS:
+                    out = pattern.sub(replacement, out)
+                if out != value:
+                    node[key] = out
+                    changed += 1
+
+    walk(data, ())
+    out = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    if out != raw:
+        file.write_text(out, encoding="utf-8")
+    return changed
+
+
 def format_changed() -> None:
     """Keeps the repository's Prettier rules (its pre-commit hook checks them)."""
     changed = subprocess.run(["git", "diff", "--name-only"], cwd=ROOT, check=True, capture_output=True, text=True).stdout.split()
@@ -232,13 +269,14 @@ def format_changed() -> None:
 
 def main() -> None:
     n = rebrand_translations()
+    terms = rebrand_sacco_terms()
     rebrand_colours()
     rebrand_manifest()
     rebrand_templates()
     rebrand_images()
     rebrand_loaders()
     format_changed()
-    print(f"Rebranded to {NAME}: {n} translated strings, colours, manifest, receipt, images, loaders.")
+    print(f"Rebranded to {NAME}: {n} translated strings, {terms} SACCO terms, colours, manifest, receipt, images, loaders.")
 
 
 if __name__ == "__main__":
