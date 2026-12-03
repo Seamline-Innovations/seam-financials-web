@@ -3,6 +3,7 @@
  */
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatIconModule } from '@angular/material/icon';
@@ -12,6 +13,7 @@ import { errorText } from '../../core/errors';
 import { loadable } from '../../core/loadable';
 import { PortalApiService } from '../../core/portal-api.service';
 import { SessionService } from '../../core/session.service';
+import { ThemeMode, ThemeService } from '../../core/theme.service';
 import { DayPipe } from '../../shared/money.pipe';
 import { PageHeadComponent } from '../../shared/page-head.component';
 import { ErrorStateComponent, SkeletonComponent } from '../../shared/states.component';
@@ -23,6 +25,7 @@ import { PinChoice, PinFormComponent } from '../set-pin/pin-form.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatButtonModule,
+    MatButtonToggleModule,
     MatCardModule,
     MatExpansionModule,
     MatIconModule,
@@ -35,7 +38,11 @@ import { PinChoice, PinFormComponent } from '../set-pin/pin-form.component';
   ],
   template: `
     <div class="page">
-      <mifosx-page-head title="Profile" back="/more"></mifosx-page-head>
+      <mifosx-page-head
+        title="Profile &amp; security"
+        subtitle="Your details, PIN and appearance."
+        back="/more"
+      ></mifosx-page-head>
       <div class="stack">
         @if (me.loading() && !me.data()) {
           <mifosx-skeleton [rows]="1" label="Loading your details"></mifosx-skeleton>
@@ -71,6 +78,24 @@ import { PinChoice, PinFormComponent } from '../set-pin/pin-form.component';
             </mat-card-content>
           </mat-card>
         }
+
+        <mat-card>
+          <mat-card-content class="appearance">
+            <div>
+              <div class="name small-title">Appearance</div>
+              <div class="muted">Saved on this device.</div>
+            </div>
+            <mat-button-toggle-group
+              hideSingleSelectionIndicator
+              aria-label="Appearance"
+              [value]="theme.mode()"
+              (change)="setTheme($event.value)"
+            >
+              <mat-button-toggle value="light"><mat-icon>light_mode</mat-icon> Light</mat-button-toggle>
+              <mat-button-toggle value="dark"><mat-icon>dark_mode</mat-icon> Dark</mat-button-toggle>
+            </mat-button-toggle-group>
+          </mat-card-content>
+        </mat-card>
 
         <mat-accordion>
           <mat-expansion-panel [expanded]="pinOpen()" (opened)="pinOpen.set(true)" (closed)="pinOpen.set(false)">
@@ -110,18 +135,35 @@ import { PinChoice, PinFormComponent } from '../set-pin/pin-form.component';
         width: 56px;
         height: 56px;
         border-radius: 50%;
-        background: var(--mp-primary-tonal);
-        color: var(--mp-primary-text);
+        background: var(--mp-hero);
+        color: #fff;
         font-size: 20px;
-        font-weight: 500;
+        font-weight: 600;
       }
       .name {
         font-size: 18px;
-        font-weight: 500;
+        font-weight: 650;
       }
       .small {
         margin: 16px 0 0;
         font-size: 13px;
+      }
+      .appearance {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .small-title {
+        font-size: 16px;
+      }
+      .appearance .mat-icon {
+        width: 18px;
+        height: 18px;
+        margin-right: 4px;
+        font-size: 18px;
+        vertical-align: -4px;
       }
       .panel-icon {
         margin-right: 12px;
@@ -135,6 +177,7 @@ export class ProfileComponent {
   private auth = inject(AuthService);
   private session = inject(SessionService);
   private snack = inject(MatSnackBar);
+  readonly theme = inject(ThemeService);
   private pinForm = viewChild(PinFormComponent);
 
   readonly me = loadable(() => this.api.me());
@@ -168,6 +211,10 @@ export class ProfileComponent {
         this.pinForm()?.resetNew();
       }
     });
+  }
+
+  setTheme(mode: ThemeMode): void {
+    this.theme.set(mode);
   }
 
   signOut(): void {

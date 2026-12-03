@@ -15,16 +15,17 @@
   } @else if (loan.data(); as l) {
     <div class="detail-grid">
       <section class="summary" aria-label="Summary">
-        <mat-card>
-          <mat-card-content>
+        <mat-card class="summary-card">
+          <div class="loan-hero">
             <div class="label">Left to pay</div>
             <div class="big amount">{{ l.outstanding | kes }}</div>
-            <mat-progress-bar mode="determinate" [value]="repaid()" aria-hidden="true"></mat-progress-bar>
+            <div class="hero-track" aria-hidden="true"><span [style.width.%]="repaid()"></span></div>
             <div class="progress-text">
               <span>{{ paidSoFar() | kes }} repaid</span>
               <span>{{ repaid() }}% of {{ l.principal | kes }}</span>
             </div>
-
+          </div>
+          <mat-card-content>
             <dl class="details facts">
               @if (l.nextDueDate) {
                 <dt>Next payment</dt>

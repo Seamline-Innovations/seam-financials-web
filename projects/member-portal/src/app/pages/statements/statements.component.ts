@@ -26,55 +26,58 @@ import { EmptyComponent, ErrorStateComponent, SkeletonComponent } from '../../sh
     ErrorStateComponent
   ],
   template: `
-    <div class="page">
+    <div class="page wide">
       <mifosx-page-head title="Statements" subtitle="Choose an account to see money in and out."></mifosx-page-head>
       @if (!store.data() && store.loading()) {
         <mifosx-skeleton [rows]="3" label="Loading your accounts"></mifosx-skeleton>
       } @else if (!store.data() && store.error()) {
         <mat-card><mifosx-error [message]="store.error()" (retry)="store.load(true)"></mifosx-error></mat-card>
       } @else {
-        <mat-card>
-          <nav aria-label="Accounts">
-            <ul class="rows links">
-              @for (a of store.accounts(); track a.account.id) {
-                <li>
-                  <a [routerLink]="['/statements', a.account.id]">
-                    <mat-icon aria-hidden="true">{{
+        <nav class="acct-grid" aria-label="Accounts">
+          @for (a of store.accounts(); track a.account.id) {
+            <a class="card-link" [routerLink]="['/statements', a.account.id]">
+              <mat-card class="acct-card">
+                <div class="acct-top">
+                  <span class="acct-icon"
+                    ><mat-icon aria-hidden="true">{{
                       a.kind === 'deposits' ? 'savings' : 'account_balance_wallet'
-                    }}</mat-icon>
-                    <span class="link-body">
-                      <span class="link-title">{{ a.kind === 'deposits' ? 'Deposits' : 'Savings' }}</span>
-                      <span class="link-text">{{ a.account.product }} · {{ a.account.accountNo }}</span>
-                    </span>
-                    <span class="amount">{{ a.account.balance | kes }}</span>
-                    <mat-icon class="chevron" aria-hidden="true">chevron_right</mat-icon>
-                  </a>
-                </li>
-              }
-              @if (store.data()?.shares; as sh) {
-                <li>
-                  <a routerLink="/statements/shares">
-                    <mat-icon aria-hidden="true">pie_chart</mat-icon>
-                    <span class="link-body">
-                      <span class="link-title">Shares</span>
-                      <span class="link-text">{{ sh.shares | num }} shares</span>
-                    </span>
-                    <span class="amount">{{ sh.value | kes }}</span>
-                    <mat-icon class="chevron" aria-hidden="true">chevron_right</mat-icon>
-                  </a>
-                </li>
-              }
-            </ul>
-          </nav>
-          @if (!store.accounts().length && !store.data()?.shares) {
+                    }}</mat-icon></span
+                  >
+                  <span class="chip">{{ a.account.accountNo }}</span>
+                </div>
+                <span class="acct-name">{{ a.kind === 'deposits' ? 'Deposits (BOSA)' : a.account.product }}</span>
+                <span class="acct-balance amount">{{ a.account.balance | kes }}</span>
+                <span class="acct-foot">View statement <mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+              </mat-card>
+            </a>
+          }
+          @if (store.data()?.shares; as sh) {
+            <a class="card-link" routerLink="/statements/shares">
+              <mat-card class="acct-card">
+                <div class="acct-top">
+                  <span class="acct-icon"><mat-icon aria-hidden="true">pie_chart</mat-icon></span>
+                  <span class="chip">{{ sh.shares | num }} shares</span>
+                </div>
+                <span class="acct-name">Share capital</span>
+                <span class="acct-balance amount">{{ sh.value | kes }}</span>
+                <span class="acct-foot">View statement <mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+              </mat-card>
+            </a>
+          }
+        </nav>
+        @if (!store.accounts().length && !store.data()?.shares) {
+          <mat-card>
             <mifosx-empty
               icon="receipt_long"
               title="No accounts yet"
               text="Statements show here once your SACCO opens your accounts."
             ></mifosx-empty>
-          }
-        </mat-card>
-        <p class="muted hint">For a loan statement, open the loan under Loans.</p>
+          </mat-card>
+        }
+        <p class="muted hint">
+          <mat-icon aria-hidden="true">info</mat-icon> For a loan statement, open the loan under
+          <a routerLink="/loans">Loans</a>.
+        </p>
       }
     </div>
   `,

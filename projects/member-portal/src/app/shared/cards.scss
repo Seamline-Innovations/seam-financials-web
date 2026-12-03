@@ -39,7 +39,7 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: 10px;
   background: var(--mp-primary-tonal);
   color: var(--mp-primary-text);
 }
@@ -50,7 +50,7 @@
 }
 
 .title {
-  font-weight: 500;
+  font-weight: 650;
 }
 
 .sub {
@@ -72,10 +72,16 @@
 }
 
 .big {
-  margin: 2px 0 10px;
-  font-size: 26px;
-  font-weight: 500;
+  margin: 2px 0 12px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   line-height: 1.2;
+}
+
+.mat-mdc-progress-bar {
+  --mat-progress-bar-active-indicator-height: 6px;
+  --mat-progress-bar-track-height: 6px;
 }
 
 .progress-text {
@@ -104,8 +110,12 @@
   margin: 0 16px 4px;
 }
 
+mat-card-actions {
+  padding: 4px 16px 16px;
+}
+
 .pay {
-  margin-left: 8px;
+  margin-left: 0;
 }
 
 .shares-meta {
@@ -124,7 +134,7 @@
   margin-top: 8px;
   color: var(--mp-good);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
 
   .mat-icon {
     width: 18px;

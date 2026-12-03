@@ -26,7 +26,7 @@ import { PinChoice, PinFormComponent } from './pin-form.component';
     <div class="set-pin">
       <mat-card>
         <mat-card-content>
-          <img src="mark.svg" alt="Seam Financials" width="48" height="48" />
+          <img src="mark.svg" alt="Seam Financials" width="44" height="44" />
           <h1>Choose your own PIN</h1>
           <p class="lead">
             Welcome{{ firstName() ? ', ' + firstName() : '' }}. The PIN from the branch works only once. Choose a
@@ -53,10 +53,18 @@ import { PinChoice, PinFormComponent } from './pin-form.component';
         margin: 0 auto;
         padding: 24px 16px;
       }
+      mat-card {
+        border-radius: 16px;
+        box-shadow: var(--mp-shadow-lg);
+      }
+      mat-card-content {
+        padding: 28px 24px 20px;
+      }
       h1 {
-        margin: 12px 0 4px;
+        margin: 16px 0 6px;
         font-size: 24px;
-        font-weight: 500;
+        font-weight: 700;
+        letter-spacing: -0.02em;
       }
       .lead {
         margin: 0 0 20px;

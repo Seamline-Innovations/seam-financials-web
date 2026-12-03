@@ -16,23 +16,56 @@
   font-size: 13px;
 }
 
-.big {
-  margin: 2px 0 12px;
-  font-size: 30px;
-  font-weight: 500;
+.summary-card {
+  overflow: hidden;
+}
+
+.loan-hero {
+  padding: 22px 20px 18px;
+  background: var(--mp-hero);
+  color: #fff;
+
+  .label {
+    color: rgb(255 255 255 / 80%);
+  }
+
+  .big {
+    margin: 4px 0 16px;
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .progress-text {
+    color: rgb(255 255 255 / 80%);
+  }
+}
+
+.hero-track {
+  overflow: hidden;
+  height: 8px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 20%);
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: #fff;
+  }
 }
 
 .progress-text {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 6px;
+  margin-top: 8px;
   color: var(--mp-text-muted);
   font-size: 13px;
 }
 
 .facts {
-  margin-top: 20px;
+  margin-top: 4px;
 }
 
 .small {
@@ -57,7 +90,7 @@
 }
 
 .strong {
-  font-weight: 500;
+  font-weight: 650;
 }
 
 .ref {

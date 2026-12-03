@@ -18,7 +18,7 @@
   text-decoration: none;
 
   &:hover {
-    background: var(--mp-primary-tonal);
+    background: var(--mp-surface-2);
   }
 
   &:focus-visible {
@@ -39,7 +39,7 @@
 }
 
 .link-title {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .link-text {
@@ -52,8 +52,17 @@
 }
 
 .hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 12px 4px;
   font-size: 14px;
+
+  .mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
 }
 
 .statement-grid {
@@ -79,7 +88,7 @@
 
   dt {
     color: var(--mp-text);
-    font-weight: 500;
+    font-weight: 600;
   }
 
   dd {
@@ -97,7 +106,7 @@
 }
 
 .line-amount {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .lines-card {
@@ -131,4 +140,78 @@
 .small {
   margin: 6px 0 12px;
   font-size: 13px;
+}
+
+/* ---------- Account cards (Statements) ---------- */
+
+.acct-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.acct-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px;
+}
+
+.acct-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.acct-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--mp-primary-tonal);
+  color: var(--mp-primary-text);
+}
+
+.acct-name {
+  color: var(--mp-text-muted);
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.acct-balance {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.acct-foot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--mp-border);
+  color: var(--mp-primary-text);
+  font-size: 13px;
+  font-weight: 600;
+
+  .mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    transition: transform 150ms ease;
+  }
+}
+
+.card-link:hover .acct-foot .mat-icon {
+  transform: translateX(3px);
+}
+
+@media (width >= 700px) {
+  .acct-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

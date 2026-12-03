@@ -5,7 +5,6 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, un
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 import { RouterLink } from '@angular/router';
 import { loadable } from '../../core/loadable';
@@ -26,7 +25,6 @@ import { InstalmentChipComponent } from '../../shared/status-chip.component';
     MatButtonModule,
     MatCardModule,
     MatIconModule,
-    MatProgressBarModule,
     MatTabsModule,
     KesPipe,
     DayPipe,

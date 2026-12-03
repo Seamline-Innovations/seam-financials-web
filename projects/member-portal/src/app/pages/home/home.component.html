@@ -1,108 +1,325 @@
 <!-- Copyright (c) Seamline Innovations Ltd. Seam Financials. -->
 <div class="page wide">
   <header class="hello">
-    <h1>{{ hello }}</h1>
-    @if (summary(); as s) {
-      <p class="muted">Your balances as of {{ s.asOf | day }}</p>
-    }
+    <div>
+      <p class="eyebrow">{{ today }}</p>
+      <h1>{{ hello }}</h1>
+      @if (summary(); as s) {
+        <p class="muted">Here is your SACCO account at a glance. Balances as of {{ s.asOf | day }}.</p>
+      }
+    </div>
+    <div class="hello-actions">
+      <a mat-stroked-button routerLink="/loans/request"><mat-icon>add_card</mat-icon> Request a loan</a>
+      <a mat-flat-button color="primary" routerLink="/pay"><mat-icon>phone_iphone</mat-icon> Pay with M-Pesa</a>
+    </div>
   </header>
 
-  <div class="home-grid">
-    <section class="actions-area" aria-label="What would you like to do?">
-      <a mat-flat-button color="primary" routerLink="/pay" class="big-button pay-button">
-        <mat-icon>phone_iphone</mat-icon>
-        Pay with M-Pesa
-      </a>
-      <nav class="quick" aria-label="Quick actions">
-        @for (q of quick; track q.path) {
-          <a [routerLink]="q.path" class="quick-item">
-            <span class="quick-icon"
-              ><mat-icon aria-hidden="true">{{ q.icon }}</mat-icon></span
-            >
-            <span class="quick-label">{{ q.label }}</span>
-          </a>
-        }
-      </nav>
+  @if (!summary() && store.loading()) {
+    <div class="hero skeleton-hero" role="status" aria-label="Loading your balances">
+      <span class="sk sk-light w30"></span>
+      <span class="sk sk-light big w50"></span>
+      <span class="sk sk-light w70"></span>
+    </div>
+    <div class="grid">
+      <div class="sk-card tall">
+        <span class="sk sk-title"></span><span class="sk sk-line"></span><span class="sk sk-line"></span>
+      </div>
+      <div class="sk-card tall"><span class="sk sk-title"></span><span class="sk sk-line"></span></div>
+    </div>
+  } @else if (!summary() && store.error()) {
+    <mat-card>
+      <mifosx-error
+        title="We could not load your balances"
+        [message]="store.error()"
+        (retry)="store.load(true)"
+      ></mifosx-error>
+    </mat-card>
+  } @else if (summary(); as s) {
+    <!-- Headline: what the member has and owes -->
+    <section class="hero" aria-label="Your position">
+      <div class="hero-main">
+        <span class="hero-label"
+          ><mat-icon aria-hidden="true">account_balance</mat-icon> Total savings &amp; shares</span
+        >
+        <span class="hero-amount amount">{{ totalSaved() | kes }}</span>
+        <div class="hero-split">
+          <div>
+            <span class="k">Deposits</span>
+            <span class="v amount">{{ s.deposits?.balance ?? 0 | kes }}</span>
+          </div>
+          <div>
+            <span class="k">Savings</span>
+            <span class="v amount">{{ savingsTotal() | kes }}</span>
+          </div>
+          <div>
+            <span class="k">Share capital</span>
+            <span class="v amount">{{ s.shares?.value ?? 0 | kes }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="hero-tile">
+          <span class="k">Loan balance</span>
+          <span class="v amount">{{ loanTotal() | kes }}</span>
+          <span class="s">{{ s.loans.length }} active {{ s.loans.length === 1 ? 'loan' : 'loans' }}</span>
+        </div>
+        <a class="hero-tile link" routerLink="/loans/request">
+          <span class="k">You can borrow up to</span>
+          <span class="v amount">
+            @if (limit.data() !== null) {
+              {{ limit.data() | kes }}
+            } @else {
+              <span class="sk sk-light w70"></span>
+            }
+          </span>
+          <span class="s">Apply in minutes <mat-icon aria-hidden="true">arrow_forward</mat-icon></span>
+        </a>
+      </div>
     </section>
 
-    @if (!summary() && store.loading()) {
-      <section class="money" aria-label="Your money">
-        <h2 class="section-title">Your money</h2>
-        <mifosx-skeleton [rows]="3" label="Loading your balances"></mifosx-skeleton>
-      </section>
-      <section class="loans" aria-label="Your loans">
-        <h2 class="section-title">Your loans</h2>
-        <mifosx-skeleton [rows]="1" label="Loading your loans"></mifosx-skeleton>
-      </section>
-    } @else if (!summary() && store.error()) {
-      <section class="money">
-        <mat-card>
-          <mifosx-error
-            title="We could not load your balances"
-            [message]="store.error()"
-            (retry)="store.load(true)"
-          ></mifosx-error>
-        </mat-card>
-      </section>
-    } @else if (summary(); as s) {
-      <section class="money" aria-labelledby="money-title">
-        <h2 class="section-title" id="money-title">Your money</h2>
-        <div class="stack">
-          @if (s.deposits) {
-            <mifosx-balance-card [account]="s.deposits" kind="deposits"></mifosx-balance-card>
-          }
-          @for (a of s.savings; track a.id) {
-            <mifosx-balance-card [account]="a" kind="savings"></mifosx-balance-card>
-          }
-          @if (s.shares) {
-            <mifosx-shares-card [shares]="s.shares"></mifosx-shares-card>
-          }
-          @if (!s.deposits && !s.savings.length && !s.shares) {
-            <mat-card>
-              <mifosx-empty
-                icon="savings"
-                title="No accounts yet"
-                text="Your deposits, savings and shares will show here once your SACCO opens them."
-              ></mifosx-empty>
-            </mat-card>
-          }
-        </div>
-      </section>
+    <!-- Quick actions -->
+    <nav class="quick" aria-label="Quick actions">
+      @for (q of quick; track q.path) {
+        <a [routerLink]="q.path" class="quick-item">
+          <span class="quick-icon"
+            ><mat-icon aria-hidden="true">{{ q.icon }}</mat-icon></span
+          >
+          <span class="quick-body">
+            <span class="quick-label">{{ q.label }}</span>
+            <span class="quick-text">{{ q.text }}</span>
+          </span>
+          <mat-icon class="quick-go" aria-hidden="true">chevron_right</mat-icon>
+        </a>
+      }
+    </nav>
 
-      <section class="loans" aria-labelledby="loans-title">
-        <h2 class="section-title" id="loans-title">Your loans</h2>
-        <div class="stack">
-          @for (l of s.loans; track l.id) {
-            <mifosx-loan-card [loan]="l"></mifosx-loan-card>
-          } @empty {
-            <mat-card>
-              <mifosx-empty
-                icon="account_balance"
-                title="You have no loans"
-                text="Need one? See how much you can borrow."
-              >
-                <a mat-stroked-button routerLink="/loans/request">Request a loan</a>
-              </mifosx-empty>
-            </mat-card>
-          }
-
-          @if (s.guaranteesGiven.length) {
-            <a class="card-link" routerLink="/guarantees">
-              <mat-card>
-                <mat-card-content class="guarantee-line">
-                  <mat-icon aria-hidden="true">handshake</mat-icon>
-                  <span>
-                    You guarantee {{ s.guaranteesGiven.length }}
-                    {{ s.guaranteesGiven.length === 1 ? 'loan' : 'loans' }} ·
-                    <strong class="amount">{{ guaranteeTotal() | kes }}</strong>
+    <div class="grid">
+      <!-- Main column -->
+      <div class="col">
+        <mat-card class="panel">
+          <div class="panel-head">
+            <h2>Your accounts</h2>
+            <a mat-button routerLink="/statements">All statements</a>
+          </div>
+          <ul class="acct-list">
+            @for (a of accounts(); track a.account.id) {
+              <li>
+                <a [routerLink]="['/statements', a.account.id]" [attr.aria-label]="a.title + ': see statement'">
+                  <span class="acct-icon"
+                    ><mat-icon aria-hidden="true">{{ a.icon }}</mat-icon></span
+                  >
+                  <span class="acct-body">
+                    <span class="acct-title">{{ a.title }}</span>
+                    <span class="acct-sub">{{ a.account.accountNo }}</span>
                   </span>
-                  <mat-icon class="chevron" aria-hidden="true">chevron_right</mat-icon>
-                </mat-card-content>
-              </mat-card>
-            </a>
+                  <span class="acct-money">
+                    <span class="acct-balance amount">{{ a.account.balance | kes }}</span>
+                    @if (a.account.available !== a.account.balance) {
+                      <span class="acct-sub amount">{{ a.account.available | kes }} available</span>
+                    }
+                  </span>
+                  <mat-icon class="go" aria-hidden="true">chevron_right</mat-icon>
+                </a>
+              </li>
+            }
+            @if (s.shares; as sh) {
+              <li>
+                <a routerLink="/statements/shares" aria-label="Shares: see statement">
+                  <span class="acct-icon"><mat-icon aria-hidden="true">pie_chart</mat-icon></span>
+                  <span class="acct-body">
+                    <span class="acct-title">Share capital</span>
+                    <span class="acct-sub">{{ sh.shares | num }} shares</span>
+                  </span>
+                  <span class="acct-money">
+                    <span class="acct-balance amount">{{ sh.value | kes }}</span>
+                    @if (sh.minimumShares > 0 && sh.shares < sh.minimumShares) {
+                      <span class="acct-sub">{{ sharesPercent() }}% of minimum</span>
+                    } @else {
+                      <span class="acct-sub good">Minimum met</span>
+                    }
+                  </span>
+                  <mat-icon class="go" aria-hidden="true">chevron_right</mat-icon>
+                </a>
+              </li>
+            }
+            @if (!accounts().length && !s.shares) {
+              <li class="empty-row">
+                <mifosx-empty
+                  icon="savings"
+                  title="No accounts yet"
+                  text="Your deposits, savings and shares will show here once your SACCO opens them."
+                ></mifosx-empty>
+              </li>
+            }
+          </ul>
+        </mat-card>
+
+        <mat-card class="panel">
+          <div class="panel-head">
+            <h2>Recent activity</h2>
+            <span class="muted small">Last 90 days</span>
+          </div>
+          @if (activity.loading() && !activity.data()) {
+            <div class="sk-rows" role="status" aria-label="Loading recent activity">
+              @for (i of [1, 2, 3, 4]; track i) {
+                <div class="sk-row">
+                  <span class="sk sk-dot"></span><span class="sk w50"></span><span class="sk w20"></span>
+                </div>
+              }
+            </div>
+          } @else if (activity.error()) {
+            <mifosx-error
+              title="We could not load your recent activity"
+              [message]="activity.error()"
+              (retry)="activity.load()"
+            ></mifosx-error>
+          } @else {
+            <ul class="activity">
+              @for (t of activity.data() ?? []; track $index) {
+                <li>
+                  <span class="act-icon" [class.in]="(t.credit ?? 0) > 0" [class.out]="(t.debit ?? 0) > 0">
+                    <mat-icon aria-hidden="true">{{ (t.credit ?? 0) > 0 ? 'south_west' : 'north_east' }}</mat-icon>
+                  </span>
+                  <span class="act-body">
+                    <span class="act-title">{{ t.description }}</span>
+                    <span class="act-sub"
+                      >{{ t.date | day }} · {{ t.account }}
+                      @if (t.reference) {
+                        · {{ t.reference }}
+                      }
+                    </span>
+                  </span>
+                  @if ((t.credit ?? 0) > 0) {
+                    <span class="act-amount in amount">+{{ t.credit | kes }}</span>
+                  } @else {
+                    <span class="act-amount amount">−{{ t.debit | kes }}</span>
+                  }
+                </li>
+              } @empty {
+                <li class="empty-row">
+                  <mifosx-empty
+                    icon="receipt_long"
+                    title="No recent activity"
+                    text="Deposits, withdrawals and payments from the last 90 days will show here."
+                  ></mifosx-empty>
+                </li>
+              }
+            </ul>
           }
-        </div>
-      </section>
-    }
-  </div>
+        </mat-card>
+      </div>
+
+      <!-- Side column -->
+      <div class="col">
+        @if (nextDue(); as l) {
+          <mat-card class="panel due" [class.overdue]="nextDueDays() < 0">
+            <div class="panel-head">
+              <h2>{{ nextDueDays() < 0 ? 'Payment overdue' : 'Next payment' }}</h2>
+              @if (nextDueDays() < 0) {
+                <span class="chip chip-calm"
+                  >{{ -nextDueDays() }} {{ nextDueDays() === -1 ? 'day' : 'days' }} late</span
+                >
+              } @else {
+                <span class="chip chip-info">{{ l.nextDueDate | fromToday }}</span>
+              }
+            </div>
+            <div class="due-body">
+              <div class="cal" aria-hidden="true">
+                <span class="cal-m">{{ dueMonth() }}</span>
+                <span class="cal-d">{{ dueDay() }}</span>
+              </div>
+              <div>
+                <div class="due-amount amount">{{ l.nextDueAmount | kes }}</div>
+                <div class="muted small">{{ l.product }} · {{ l.accountNo }}</div>
+              </div>
+            </div>
+            <a
+              mat-flat-button
+              color="primary"
+              class="full-width"
+              [routerLink]="['/pay']"
+              [queryParams]="{ target: 'loan', loanId: l.id }"
+            >
+              <mat-icon>phone_iphone</mat-icon> Pay now
+            </a>
+          </mat-card>
+        }
+
+        <mat-card class="panel">
+          <div class="panel-head">
+            <h2>Loans</h2>
+            <a mat-button routerLink="/loans">View all</a>
+          </div>
+          @for (l of s.loans; track l.id) {
+            <a class="loan-row" [routerLink]="['/loans', l.id]">
+              <div class="loan-top">
+                <span class="loan-name">{{ l.product }}</span>
+                <span class="amount strong">{{ l.outstanding | kes }}</span>
+              </div>
+              <mat-progress-bar mode="determinate" [value]="repaid(l)" aria-hidden="true"></mat-progress-bar>
+              <div class="loan-sub">
+                <span>{{ repaid(l) }}% repaid of {{ l.principal | kes }}</span>
+                @if (l.arrears > 0) {
+                  <span class="late">{{ l.arrears | kes }} overdue</span>
+                }
+              </div>
+            </a>
+          } @empty {
+            <mifosx-empty
+              icon="account_balance"
+              title="You have no loans"
+              text="See how much you can borrow and apply online."
+            >
+              <a mat-stroked-button routerLink="/loans/request">Request a loan</a>
+            </mifosx-empty>
+          }
+        </mat-card>
+
+        @if (s.shares; as sh) {
+          @if (sh.minimumShares > 0) {
+            <mat-card class="panel">
+              <div class="panel-head">
+                <h2>Share capital</h2>
+                <span class="chip" [class.chip-good]="sharesPercent() >= 100" [class.chip-info]="sharesPercent() < 100"
+                  >{{ sharesPercent() }}%</span
+                >
+              </div>
+              <mat-progress-bar mode="determinate" [value]="sharesPercent()" aria-hidden="true"></mat-progress-bar>
+              <p class="muted small share-note">
+                @if (sharesPercent() >= 100) {
+                  You hold the minimum {{ sh.minimumShares | num }} shares.
+                } @else {
+                  {{ sh.shares | num }} of {{ sh.minimumShares | num }} shares. Buy
+                  {{ sh.minimumValue - sh.value | kes }} more to reach the minimum.
+                }
+              </p>
+              @if (sharesPercent() < 100) {
+                <a mat-stroked-button class="full-width" [routerLink]="['/pay']" [queryParams]="{ target: 'shares' }"
+                  >Buy shares</a
+                >
+              }
+            </mat-card>
+          }
+        }
+
+        @if (s.guaranteesGiven.length) {
+          <a class="card-link" routerLink="/guarantees">
+            <mat-card class="panel">
+              <div class="guarantee-line">
+                <span class="acct-icon"><mat-icon aria-hidden="true">handshake</mat-icon></span>
+                <span class="acct-body">
+                  <span class="acct-title"
+                    >You guarantee {{ s.guaranteesGiven.length }}
+                    {{ s.guaranteesGiven.length === 1 ? 'loan' : 'loans' }}</span
+                  >
+                  <span class="acct-sub amount">{{ guaranteeTotal() | kes }} committed</span>
+                </span>
+                <mat-icon class="go" aria-hidden="true">chevron_right</mat-icon>
+              </div>
+            </mat-card>
+          </a>
+        }
+      </div>
+    </div>
+  }
 </div>

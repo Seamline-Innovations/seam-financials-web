@@ -7,6 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { SessionService } from '../../core/session.service';
+import { ThemeService } from '../../core/theme.service';
 import { PageHeadComponent } from '../../shared/page-head.component';
 
 /** Everything that is not in the bottom bar. */
@@ -37,6 +38,17 @@ import { PageHeadComponent } from '../../shared/page-head.component';
                 </a>
               </li>
             }
+            <li>
+              <button type="button" (click)="theme.toggle()">
+                <mat-icon aria-hidden="true">{{ theme.mode() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+                <span class="link-body">
+                  <span class="link-title">{{
+                    theme.mode() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+                  }}</span>
+                  <span class="link-text">Appearance is saved on this device</span>
+                </span>
+              </button>
+            </li>
             <li>
               <button type="button" (click)="signOut()">
                 <mat-icon aria-hidden="true">logout</mat-icon>
@@ -73,7 +85,7 @@ import { PageHeadComponent } from '../../shared/page-head.component';
         cursor: pointer;
       }
       .links button:hover {
-        background: var(--mp-primary-tonal);
+        background: var(--mp-surface-2);
       }
       .links button .mat-icon {
         color: var(--mp-primary-text);
@@ -87,6 +99,7 @@ import { PageHeadComponent } from '../../shared/page-head.component';
 export class MoreComponent {
   private auth = inject(AuthService);
   private session = inject(SessionService);
+  readonly theme = inject(ThemeService);
   readonly subtitle = `${this.session.member()?.name ?? ''} · Member ${this.session.member()?.memberNo ?? ''}`;
   readonly items = [
     { path: '/guarantees', label: 'Guarantees', text: 'Loans you guarantee, and your guarantors', icon: 'handshake' },
@@ -94,9 +107,9 @@ export class MoreComponent {
       path: '/loans/request',
       label: 'Request a loan',
       text: 'See what you qualify for and apply',
-      icon: 'request_quote'
+      icon: 'add_card'
     },
-    { path: '/profile', label: 'Profile and PIN', text: 'Your details, change your PIN', icon: 'person' }
+    { path: '/profile', label: 'Profile & security', text: 'Your details, change your PIN', icon: 'manage_accounts' }
   ];
 
   signOut(): void {

@@ -2,23 +2,36 @@
 <div class="sign-in">
   <section class="brand-panel" aria-hidden="true">
     <img class="logo" src="logo-dark.svg" alt="" width="220" height="40" />
-    <p class="tagline">Your SACCO, on your phone.</p>
-    <ul class="benefits">
-      <li><mat-icon>account_balance_wallet</mat-icon> See your deposits, savings and shares</li>
-      <li><mat-icon>phone_iphone</mat-icon> Pay with M-Pesa in a few taps</li>
-      <li><mat-icon>request_quote</mat-icon> Follow your loans and request a new one</li>
-    </ul>
+    <div class="pitch">
+      <p class="tagline">Your SACCO account, wherever you are.</p>
+      <p class="sub">Check balances, pay with M-Pesa and apply for loans, securely, any time.</p>
+      <ul class="benefits">
+        <li>
+          <span class="b-icon"><mat-icon>account_balance_wallet</mat-icon></span>
+          <span><strong>Every balance in one place</strong>Deposits, savings, shares and loans, up to date.</span>
+        </li>
+        <li>
+          <span class="b-icon"><mat-icon>phone_iphone</mat-icon></span>
+          <span><strong>Pay with M-Pesa</strong>Top up or repay in a few taps, with an instant receipt.</span>
+        </li>
+        <li>
+          <span class="b-icon"><mat-icon>add_card</mat-icon></span>
+          <span><strong>Apply for a loan online</strong>See what you qualify for before you apply.</span>
+        </li>
+      </ul>
+    </div>
+    <p class="trust"><mat-icon>verified_user</mat-icon> Protected by your personal PIN · sessions end automatically</p>
   </section>
 
   <section class="form-panel">
+    <img class="mobile-logo" src="logo-light.svg" alt="Seam Financials" width="176" height="32" />
     <mat-card class="card">
       @if (busy()) {
         <mat-progress-bar mode="indeterminate" class="busy" aria-label="Signing in"></mat-progress-bar>
       }
       <mat-card-content>
-        <img class="mark" src="mark.svg" alt="Seam Financials" width="48" height="48" />
-        <h1>Sign in</h1>
-        <p class="lead">Use your member number and your 6-digit PIN.</p>
+        <h1>Welcome back</h1>
+        <p class="lead">Sign in with your member number and 6-digit PIN.</p>
 
         @if (info()) {
           <div class="note" role="status">
@@ -99,6 +112,6 @@
         </div>
       </mat-card-content>
     </mat-card>
-    <p class="footer">Seam Financials · Member portal</p>
+    <p class="footer"><mat-icon aria-hidden="true">lock</mat-icon> Secure connection · Seam Financials member portal</p>
   </section>
 </div>

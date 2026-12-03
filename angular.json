@@ -214,7 +214,7 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "8kb",
+                  "maximumWarning": "12kb",
                   "maximumError": "16kb"
                 }
               ],
@@ -227,6 +227,17 @@
               "optimization": false,
               "sourceMap": true,
               "extractLicenses": false
+            },
+            "mock": {
+              "optimization": false,
+              "sourceMap": true,
+              "extractLicenses": false,
+              "fileReplacements": [
+                {
+                  "replace": "projects/member-portal/src/app/core/dev-backend.ts",
+                  "with": "projects/member-portal/src/app/core/dev-backend.mock.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -242,6 +253,9 @@
             },
             "development": {
               "buildTarget": "member-portal:build:development"
+            },
+            "mock": {
+              "buildTarget": "member-portal:build:mock"
             }
           },
           "defaultConfiguration": "development"

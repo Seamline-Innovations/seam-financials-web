@@ -1,43 +1,91 @@
 <!-- Copyright (c) Seamline Innovations Ltd. Seam Financials. -->
 @if (shell()) {
   <a class="skip-link" href="#main" (click)="skipToMain($event)">Skip to content</a>
-  <mat-toolbar color="primary" class="topbar">
-    <a routerLink="/" class="brand" aria-label="Seam Financials, home">
-      <img src="logo-dark.svg" alt="" width="154" height="28" />
-    </a>
-    <nav class="top-nav" aria-label="Main">
-      @for (item of top; track item.path) {
-        <a
-          mat-button
-          [routerLink]="item.path"
-          routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: item.exact }"
-          ariaCurrentWhenActive="page"
-        >
-          {{ item.label }}
-        </a>
-      }
-    </nav>
-    <span class="spacer"></span>
-    <button mat-button type="button" class="account" [matMenuTriggerFor]="account" aria-label="Your account">
-      <mat-icon>account_circle</mat-icon>
-      <span class="account-name">{{ firstName() }}</span>
-    </button>
-    <mat-menu #account="matMenu" xPosition="before">
-      <a mat-menu-item routerLink="/profile">
-        <mat-icon>person</mat-icon>
-        <span>Profile and PIN</span>
+  <div class="frame">
+    <aside class="sidebar" aria-label="Main">
+      <a routerLink="/" class="brand" aria-label="Seam Financials, overview">
+        <img [src]="theme.mode() === 'dark' ? 'logo-dark.svg' : 'logo-light.svg'" alt="" width="176" height="32" />
       </a>
-      <button mat-menu-item type="button" (click)="signOut()">
-        <mat-icon>logout</mat-icon>
-        <span>Sign out</span>
-      </button>
-    </mat-menu>
-  </mat-toolbar>
+      <p class="side-label">Member portal</p>
+      <nav class="side-nav">
+        @for (item of side; track item.path) {
+          <a
+            [routerLink]="item.path"
+            [class.active]="sideActive(item)"
+            [attr.aria-current]="sideActive(item) ? 'page' : null"
+          >
+            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+            <span>{{ item.label }}</span>
+          </a>
+        }
+      </nav>
+      <span class="spacer"></span>
+      <div class="side-help">
+        <mat-icon aria-hidden="true">support_agent</mat-icon>
+        <div>
+          <strong>Need help?</strong>
+          <span>Visit your branch or call the SACCO office.</span>
+        </div>
+      </div>
+      <div class="side-member">
+        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        <div class="who">
+          <span class="name">{{ fullName() }}</span>
+          <span class="no">Member {{ memberNo() }}</span>
+        </div>
+        <button mat-icon-button type="button" (click)="signOut()" aria-label="Sign out" matTooltip="Sign out">
+          <mat-icon>logout</mat-icon>
+        </button>
+      </div>
+    </aside>
 
-  <main id="main" class="main" tabindex="-1">
-    <router-outlet></router-outlet>
-  </main>
+    <div class="content">
+      <header class="topbar">
+        <a routerLink="/" class="brand-mobile" aria-label="Seam Financials, overview">
+          <img [src]="theme.mode() === 'dark' ? 'logo-dark.svg' : 'logo-light.svg'" alt="" width="154" height="28" />
+        </a>
+        <span class="spacer"></span>
+        <span class="secure"><mat-icon aria-hidden="true">lock</mat-icon> Secure session</span>
+        <button
+          mat-icon-button
+          type="button"
+          class="theme-toggle"
+          (click)="theme.toggle()"
+          [attr.aria-label]="theme.mode() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+          [matTooltip]="theme.mode() === 'dark' ? 'Light mode' : 'Dark mode'"
+        >
+          <mat-icon>{{ theme.mode() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        </button>
+        <button type="button" class="account" [matMenuTriggerFor]="account" aria-label="Your account">
+          <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+          <span class="account-name">{{ firstName() }}</span>
+          <mat-icon class="caret" aria-hidden="true">expand_more</mat-icon>
+        </button>
+        <mat-menu #account="matMenu" xPosition="before" class="account-menu">
+          <div class="menu-who" mat-menu-item disabled>
+            <span class="menu-name">{{ fullName() }}</span>
+            <span class="menu-no">Member {{ memberNo() }}</span>
+          </div>
+          <a mat-menu-item routerLink="/profile">
+            <mat-icon>manage_accounts</mat-icon>
+            <span>Profile &amp; security</span>
+          </a>
+          <button mat-menu-item type="button" (click)="theme.toggle()">
+            <mat-icon>{{ theme.mode() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+            <span>{{ theme.mode() === 'dark' ? 'Light mode' : 'Dark mode' }}</span>
+          </button>
+          <button mat-menu-item type="button" (click)="signOut()">
+            <mat-icon>logout</mat-icon>
+            <span>Sign out</span>
+          </button>
+        </mat-menu>
+      </header>
+
+      <main id="main" class="main" tabindex="-1">
+        <router-outlet></router-outlet>
+      </main>
+    </div>
+  </div>
 
   <nav class="bottom-nav" aria-label="Main">
     @for (item of bottom; track item.path) {
