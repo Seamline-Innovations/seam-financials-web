@@ -1,0 +1,100 @@
+/* stylelint-disable unit-allowed-list -- CSS Grid uses fractional tracks. */
+
+/**
+ * Copyright (c) Seamline Innovations Ltd. Seam Financials.
+ */
+
+.stepper-card {
+  overflow: hidden;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 0 8px;
+}
+
+.step-lead {
+  margin: 0;
+  font-weight: 500;
+}
+
+.step-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.estimate {
+  padding: 16px;
+  border-radius: 4px;
+  background: var(--mp-primary-tonal);
+}
+
+.estimate-label {
+  color: var(--mp-text-muted);
+  font-size: 13px;
+}
+
+.estimate-amount {
+  margin: 2px 0 6px;
+  font-size: 24px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.estimate-note {
+  color: var(--mp-text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.guarantors {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.guarantor-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+
+  .grow {
+    flex: 1 1 auto;
+  }
+
+  button {
+    margin-top: 4px;
+  }
+}
+
+.add {
+  align-self: flex-start;
+}
+
+.field-error {
+  margin: 0;
+  color: var(--mp-calm);
+  font-size: 13px;
+}
+
+.review {
+  grid-template-columns: max-content minmax(0, 1fr);
+
+  dd {
+    overflow-wrap: anywhere;
+  }
+}
+
+.pending {
+  margin-top: 8px;
+}
+
+@media (width >= 900px) {
+  .step {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+}

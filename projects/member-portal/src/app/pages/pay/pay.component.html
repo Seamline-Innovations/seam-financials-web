@@ -1,0 +1,288 @@
+<!-- Copyright (c) Seamline Innovations Ltd. Seam Financials. -->
+<div class="page">
+  <mifosx-page-head
+    title="Pay with M-Pesa"
+    subtitle="We send a prompt to your phone. You confirm with your M-Pesa PIN."
+    back="/"
+  ></mifosx-page-head>
+
+  @if (!store.data() && store.loading()) {
+    <mifosx-skeleton [rows]="3" label="Loading what you can pay"></mifosx-skeleton>
+  } @else if (!store.data() && store.error()) {
+    <mat-card><mifosx-error [message]="store.error()" (retry)="store.load(true)"></mifosx-error></mat-card>
+  } @else {
+    @switch (step()) {
+      @case ('form') {
+        @if (!options().length) {
+          <mat-card>
+            <mifosx-empty
+              icon="phone_iphone"
+              title="Nothing to pay into yet"
+              text="Once your SACCO opens your deposits, savings or a loan, you can pay into them here."
+            ></mifosx-empty>
+          </mat-card>
+        } @else {
+          <form [formGroup]="form" (ngSubmit)="review()" novalidate class="stack">
+            <mat-card>
+              <mat-card-content>
+                <h2 class="card-title" id="what-title">1. What are you paying?</h2>
+                <mat-radio-group formControlName="option" class="choices" aria-labelledby="what-title">
+                  @for (o of options(); track o.key) {
+                    <mat-radio-button
+                      class="choice"
+                      [class.selected]="form.controls.option.value === o.key"
+                      [value]="o.key"
+                      (change)="choose(o)"
+                    >
+                      <mat-icon class="choice-icon" aria-hidden="true">{{ o.icon }}</mat-icon>
+                      <span class="choice-body">
+                        <span class="choice-title">{{ o.title }}</span>
+                        <span class="choice-text">{{ o.text }}</span>
+                      </span>
+                    </mat-radio-button>
+                  }
+                </mat-radio-group>
+                @if (form.controls.option.touched && form.controls.option.invalid) {
+                  <p class="field-error" role="alert">Choose what you are paying.</p>
+                }
+              </mat-card-content>
+            </mat-card>
+
+            <mat-card>
+              <mat-card-content>
+                <h2 class="card-title">2. How much?</h2>
+                @if (selected(); as o) {
+                  @if (o.amounts.length) {
+                    <mat-chip-listbox aria-label="Quick amounts" class="amount-chips">
+                      @for (a of o.amounts; track a.label) {
+                        <mat-chip-option
+                          [selected]="form.controls.amount.value === a.value"
+                          (click)="setAmount(a.value)"
+                        >
+                          {{ a.label }}
+                        </mat-chip-option>
+                      }
+                    </mat-chip-listbox>
+                  }
+                }
+                @if (selected()?.target === 'shares') {
+                  <p class="shares-note">
+                    Shares cost KES 100 each. We buy whole shares; anything left over goes to your deposits.
+                  </p>
+                }
+                <mat-form-field class="full-width">
+                  <mat-label>Amount</mat-label>
+                  <span matTextPrefix>KES&nbsp;</span>
+                  <input
+                    matInput
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    max="250000"
+                    step="1"
+                    formControlName="amount"
+                  />
+                  @if (form.controls.amount.hasError('max')) {
+                    <mat-error>M-Pesa allows up to KES 250,000 at a time</mat-error>
+                  } @else if (form.controls.amount.hasError('pattern')) {
+                    <mat-error>Whole shillings only</mat-error>
+                  } @else {
+                    <mat-error>Enter an amount from KES 1</mat-error>
+                  }
+                </mat-form-field>
+              </mat-card-content>
+            </mat-card>
+
+            <mat-card>
+              <mat-card-content>
+                <h2 class="card-title" id="phone-title">3. Which phone?</h2>
+                <mat-radio-group formControlName="phoneChoice" class="choices" aria-labelledby="phone-title">
+                  @if (myPhone()) {
+                    <mat-radio-button
+                      class="choice"
+                      [class.selected]="form.controls.phoneChoice.value === 'mine'"
+                      value="mine"
+                    >
+                      <span class="choice-body">
+                        <span class="choice-title">My phone</span>
+                        <span class="choice-text">{{ myPhone() }}</span>
+                      </span>
+                    </mat-radio-button>
+                  }
+                  <mat-radio-button
+                    class="choice"
+                    [class.selected]="form.controls.phoneChoice.value === 'other'"
+                    value="other"
+                  >
+                    <span class="choice-body">
+                      <span class="choice-title">Another Safaricom number</span>
+                    </span>
+                  </mat-radio-button>
+                </mat-radio-group>
+                @if (form.controls.phoneChoice.value === 'other') {
+                  <mat-form-field class="full-width other-phone">
+                    <mat-label>Safaricom number</mat-label>
+                    <input
+                      matInput
+                      type="tel"
+                      inputmode="tel"
+                      autocomplete="tel"
+                      formControlName="otherPhone"
+                      placeholder="0712 345 678"
+                    />
+                    <mat-icon matPrefix aria-hidden="true">smartphone</mat-icon>
+                    <mat-hint>Starts with 07, 01 or 254</mat-hint>
+                    <mat-error>Enter a Safaricom number such as 0712 345 678</mat-error>
+                  </mat-form-field>
+                }
+              </mat-card-content>
+            </mat-card>
+
+            <button mat-flat-button color="primary" type="submit" class="big-button full-width">Continue</button>
+          </form>
+        }
+      }
+
+      @case ('confirm') {
+        <mat-card>
+          <mat-card-content>
+            <h2 class="card-title">Check and confirm</h2>
+            <dl class="details">
+              <dt>Paying into</dt>
+              <dd>{{ selected()?.title }}</dd>
+              <dt>Amount</dt>
+              <dd class="amount">{{ form.controls.amount.value | kes }}</dd>
+              <dt>M-Pesa prompt to</dt>
+              <dd>{{ phoneShown() }}</dd>
+            </dl>
+            <div class="note">
+              <mat-icon aria-hidden="true">info</mat-icon>
+              <p>Keep your phone unlocked and near you. The prompt asks for your M-Pesa PIN.</p>
+            </div>
+            @if (sendError()) {
+              <div class="note error confirm-error" role="alert">
+                <mat-icon aria-hidden="true">error_outline</mat-icon>
+                <p>{{ sendError() }}</p>
+              </div>
+            }
+            <div class="actions">
+              <button mat-stroked-button type="button" (click)="edit()">Change</button>
+              <button mat-flat-button color="primary" type="button" class="big-button" (click)="send()">
+                Send M-Pesa prompt
+              </button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+
+      @case ('sending') {
+        <mat-card>
+          <mat-card-content>
+            <div class="result" role="status">
+              <span class="result-icon wait"><mat-icon aria-hidden="true">send_to_mobile</mat-icon></span>
+              <h2>Sending the prompt…</h2>
+            </div>
+            <mat-progress-bar mode="indeterminate" aria-hidden="true"></mat-progress-bar>
+          </mat-card-content>
+        </mat-card>
+      }
+
+      @case ('waiting') {
+        <mat-card>
+          <mat-card-content>
+            <div class="result" role="status" aria-live="polite">
+              <span class="result-icon wait pulse"><mat-icon aria-hidden="true">phone_iphone</mat-icon></span>
+              <h2>Check your phone and enter your M-Pesa PIN</h2>
+              <p>
+                We sent a prompt to <strong>{{ phoneShown() }}</strong> to pay
+                <strong class="amount">{{ form.controls.amount.value | kes }}</strong> into {{ selected()?.title }}.
+              </p>
+            </div>
+            <mat-progress-bar mode="indeterminate" class="wait-bar" aria-hidden="true"></mat-progress-bar>
+            <p class="muted center">Waiting for M-Pesa · {{ waitText() }}</p>
+            @if (pollTrouble()) {
+              <p class="muted center">Your connection is slow. We keep checking.</p>
+            }
+            <div class="actions">
+              <button mat-button type="button" (click)="stopWaiting()">I did not get a prompt</button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+
+      @case ('paid') {
+        <mat-card>
+          <mat-card-content>
+            <div class="result" role="status">
+              <span class="result-icon"><mat-icon aria-hidden="true">check</mat-icon></span>
+              <h2>Paid. Thank you!</h2>
+              <p>
+                <strong class="amount">{{ form.controls.amount.value | kes }}</strong> into {{ selected()?.title }}.
+              </p>
+              @if (result()?.receipt) {
+                <p class="receipt">
+                  M-Pesa receipt <strong>{{ result()?.receipt }}</strong>
+                </p>
+              }
+              <p class="muted">Your balance updates in a moment.</p>
+              @if (simulated()) {
+                <p class="simulated">Demo payment (simulated)</p>
+              }
+            </div>
+            <div class="actions">
+              <button mat-stroked-button type="button" (click)="another()">Make another payment</button>
+              <button mat-flat-button color="primary" type="button" (click)="done()">Done</button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+
+      @case ('timeout') {
+        <mat-card>
+          <mat-card-content>
+            <div class="result" role="status">
+              <span class="result-icon calm"><mat-icon aria-hidden="true">hourglass_empty</mat-icon></span>
+              <h2>We have not heard from M-Pesa yet</h2>
+              <p>
+                If you entered your PIN, the payment will show in your balance shortly. If you did not get a prompt,
+                check the phone number and try again.
+              </p>
+              @if (pollTrouble()) {
+                <p class="muted">We could not reach our system just now.</p>
+              }
+            </div>
+            <div class="actions">
+              <button mat-stroked-button type="button" (click)="checkAgain()">Check again</button>
+              <button mat-flat-button color="primary" type="button" (click)="tryAgain()">Send a new prompt</button>
+            </div>
+            <div class="actions secondary">
+              <button mat-button type="button" (click)="edit()">Change details</button>
+              <a mat-button routerLink="/">Back to home</a>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+
+      @default {
+        <mat-card>
+          <mat-card-content>
+            <div class="result" role="alert">
+              <span class="result-icon calm"
+                ><mat-icon aria-hidden="true">{{ step() === 'cancelled' ? 'block' : 'error_outline' }}</mat-icon></span
+              >
+              <h2>{{ step() === 'cancelled' ? 'The payment was cancelled' : 'The payment did not go through' }}</h2>
+              <p>{{ result()?.message || 'No money was taken. You can try again.' }}</p>
+              @if (simulated()) {
+                <p class="simulated">Demo payment (simulated)</p>
+              }
+            </div>
+            <div class="actions">
+              <button mat-stroked-button type="button" (click)="edit()">Change details</button>
+              <button mat-flat-button color="primary" type="button" (click)="tryAgain()">Try again</button>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      }
+    }
+  }
+</div>

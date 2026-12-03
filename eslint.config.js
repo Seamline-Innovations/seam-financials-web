@@ -17,7 +17,10 @@ const mifosxPlaywrightPlugin = require('./eslint-rules');
 module.exports = [
   {
     ignores: [
+      // Workspace projects are ignored unless listed: the member portal is linted like the staff app.
       'projects/**/*',
+      '!projects/member-portal/',
+      '!projects/member-portal/**/*',
       'dist/**/*',
       '.angular/**/*',
       'node_modules/**/*',

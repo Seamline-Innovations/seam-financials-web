@@ -167,6 +167,95 @@
           }
         }
       }
+    },
+    "member-portal": {
+      "root": "projects/member-portal",
+      "sourceRoot": "projects/member-portal/src",
+      "projectType": "application",
+      "prefix": "mifosx",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss",
+          "standalone": true,
+          "changeDetection": "OnPush"
+        }
+      },
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": {
+              "base": "dist-member",
+              "browser": "browser"
+            },
+            "baseHref": "/member/",
+            "index": "projects/member-portal/src/index.html",
+            "browser": "projects/member-portal/src/main.ts",
+            "tsConfig": "projects/member-portal/tsconfig.app.json",
+            "polyfills": [],
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "projects/member-portal/public"
+              }
+            ],
+            "styles": [
+              "projects/member-portal/src/styles.scss"
+            ],
+            "inlineStyleLanguage": "scss"
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "900kb",
+                  "maximumError": "1.5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "8kb",
+                  "maximumError": "16kb"
+                }
+              ],
+              "optimization": true,
+              "sourceMap": false,
+              "outputHashing": "all",
+              "extractLicenses": true
+            },
+            "development": {
+              "optimization": false,
+              "sourceMap": true,
+              "extractLicenses": false
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 4300
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "member-portal:build:production"
+            },
+            "development": {
+              "buildTarget": "member-portal:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "projects/member-portal/src/**/*.ts",
+              "projects/member-portal/src/**/*.html"
+            ]
+          }
+        }
+      }
     }
   },
   "cli": {

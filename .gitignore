@@ -82,3 +82,4 @@ scripts/
 
 # Seam Financials build output
 /dist-seam
+/dist-member

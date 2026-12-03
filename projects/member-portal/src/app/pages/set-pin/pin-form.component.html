@@ -1,0 +1,82 @@
+<!-- Copyright (c) Seamline Innovations Ltd. Seam Financials. -->
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @if (askCurrent()) {
+    <mat-form-field class="full-width">
+      <mat-label>{{ currentLabel() }}</mat-label>
+      <input
+        matInput
+        formControlName="current"
+        [type]="show() ? 'text' : 'password'"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        maxlength="6"
+        autocomplete="current-password"
+        (input)="digitsOnly('current')"
+      />
+    </mat-form-field>
+  }
+
+  <mat-form-field class="full-width">
+    <mat-label>New PIN</mat-label>
+    <input
+      matInput
+      formControlName="pin"
+      [type]="show() ? 'text' : 'password'"
+      inputmode="numeric"
+      pattern="[0-9]*"
+      maxlength="6"
+      autocomplete="new-password"
+      aria-describedby="pin-rules"
+      (input)="digitsOnly('pin')"
+    />
+    <button
+      mat-icon-button
+      matSuffix
+      type="button"
+      (click)="show.set(!show())"
+      [attr.aria-label]="show() ? 'Hide PINs' : 'Show PINs'"
+      [attr.aria-pressed]="show()"
+    >
+      <mat-icon>{{ show() ? 'visibility_off' : 'visibility' }}</mat-icon>
+    </button>
+  </mat-form-field>
+
+  <mat-form-field class="full-width">
+    <mat-label>Type the new PIN again</mat-label>
+    <input
+      matInput
+      formControlName="confirm"
+      [type]="show() ? 'text' : 'password'"
+      inputmode="numeric"
+      pattern="[0-9]*"
+      maxlength="6"
+      autocomplete="new-password"
+      (input)="digitsOnly('confirm')"
+    />
+  </mat-form-field>
+
+  <ul class="rules" id="pin-rules" aria-label="Your new PIN must be">
+    @for (rule of rules(); track rule.id) {
+      <li [class.ok]="rule.ok">
+        <mat-icon aria-hidden="true">{{ rule.ok ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+        <span>{{ rule.label }}</span>
+        <span class="cdk-visually-hidden">{{ rule.ok ? '(done)' : '(not yet)' }}</span>
+      </li>
+    }
+    <li class="server-rule">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span>Not your date of birth</span>
+    </li>
+  </ul>
+
+  @if (localError() || error()) {
+    <div class="note error" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <p>{{ localError() || error() }}</p>
+    </div>
+  }
+
+  <button mat-flat-button color="primary" type="submit" class="full-width big-button" [disabled]="busy()">
+    {{ busy() ? 'Saving…' : submitLabel() }}
+  </button>
+</form>

@@ -1,0 +1,17 @@
+{
+  "name": "Seam Financials · Member",
+  "short_name": "My SACCO",
+  "start_url": "/member/",
+  "scope": "/member/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#82176d",
+  "icons": [
+    {
+      "src": "mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

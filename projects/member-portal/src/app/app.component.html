@@ -1,0 +1,59 @@
+<!-- Copyright (c) Seamline Innovations Ltd. Seam Financials. -->
+@if (shell()) {
+  <a class="skip-link" href="#main" (click)="skipToMain($event)">Skip to content</a>
+  <mat-toolbar color="primary" class="topbar">
+    <a routerLink="/" class="brand" aria-label="Seam Financials, home">
+      <img src="logo-dark.svg" alt="" width="154" height="28" />
+    </a>
+    <nav class="top-nav" aria-label="Main">
+      @for (item of top; track item.path) {
+        <a
+          mat-button
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.exact }"
+          ariaCurrentWhenActive="page"
+        >
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+    <span class="spacer"></span>
+    <button mat-button type="button" class="account" [matMenuTriggerFor]="account" aria-label="Your account">
+      <mat-icon>account_circle</mat-icon>
+      <span class="account-name">{{ firstName() }}</span>
+    </button>
+    <mat-menu #account="matMenu" xPosition="before">
+      <a mat-menu-item routerLink="/profile">
+        <mat-icon>person</mat-icon>
+        <span>Profile and PIN</span>
+      </a>
+      <button mat-menu-item type="button" (click)="signOut()">
+        <mat-icon>logout</mat-icon>
+        <span>Sign out</span>
+      </button>
+    </mat-menu>
+  </mat-toolbar>
+
+  <main id="main" class="main" tabindex="-1">
+    <router-outlet></router-outlet>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main">
+    @for (item of bottom; track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: item.exact }"
+        ariaCurrentWhenActive="page"
+      >
+        <span class="pill"
+          ><mat-icon aria-hidden="true">{{ item.icon }}</mat-icon></span
+        >
+        <span class="label">{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+} @else {
+  <router-outlet></router-outlet>
+}

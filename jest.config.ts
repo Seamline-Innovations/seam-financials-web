@@ -68,7 +68,8 @@ const config: Config = {
   // The glob patterns Jest uses to detect test files
   testMatch: [
     '<rootDir>/src/app/**/*.spec.ts',
-    '<rootDir>/src/app/**/*.test.ts'
+    '<rootDir>/src/app/**/*.test.ts',
+    '<rootDir>/projects/member-portal/src/**/*.spec.ts'
   ],
 
   // A map from regular expressions to paths to transformers

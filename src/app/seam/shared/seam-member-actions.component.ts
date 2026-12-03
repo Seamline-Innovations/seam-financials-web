@@ -4,11 +4,13 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { HasPermissionDirective } from 'app/directives/has-permission/has-permission.directive';
 import { MemberActionService } from './member-action.service';
+import { PortalAccessDialogComponent, PortalAccessDialogData } from '../portal/portal-access-dialog.component';
 
-/** The everyday tasks for one member, on that member's page: deposit, loan application, M-Pesa prompt. */
+/** The everyday tasks for one member, on that member's page: deposit, loan application, M-Pesa prompt, portal access. */
 @Component({
   selector: 'mifosx-seam-member-actions',
   standalone: true,
@@ -34,6 +36,9 @@ import { MemberActionService } from './member-action.service';
       </button>
       <button mat-stroked-button type="button" *mifosxHasPermission="'STKPUSH_SEAM_MPESA'" (click)="mpesa()">
         <mat-icon>phone_iphone</mat-icon> Request M-Pesa payment
+      </button>
+      <button mat-stroked-button type="button" *mifosxHasPermission="'READ_SEAM_PORTALACCESS'" (click)="portal()">
+        <mat-icon>vpn_key</mat-icon> Portal access
       </button>
     </div>
   `,
@@ -64,6 +69,7 @@ export class SeamMemberActionsComponent {
 
   private router = inject(Router);
   private actions = inject(MemberActionService);
+  private dialog = inject(MatDialog);
 
   private member() {
     return {
@@ -80,6 +86,15 @@ export class SeamMemberActionsComponent {
 
   loan(): void {
     this.actions.startForMember('loan', this.member());
+  }
+
+  /** Member portal access: status, one-time PIN, disable. */
+  portal(): void {
+    this.dialog.open<PortalAccessDialogComponent, PortalAccessDialogData>(PortalAccessDialogComponent, {
+      width: '480px',
+      maxWidth: 'calc(100vw - 32px)',
+      data: { clientId: this.clientId(), name: this.name(), memberNumber: this.memberNumber() }
+    });
   }
 
   mpesa(): void {

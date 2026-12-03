@@ -1,0 +1,104 @@
+<!-- Copyright (c) Seamline Innovations Ltd. Seam Financials. -->
+<div class="sign-in">
+  <section class="brand-panel" aria-hidden="true">
+    <img class="logo" src="logo-dark.svg" alt="" width="220" height="40" />
+    <p class="tagline">Your SACCO, on your phone.</p>
+    <ul class="benefits">
+      <li><mat-icon>account_balance_wallet</mat-icon> See your deposits, savings and shares</li>
+      <li><mat-icon>phone_iphone</mat-icon> Pay with M-Pesa in a few taps</li>
+      <li><mat-icon>request_quote</mat-icon> Follow your loans and request a new one</li>
+    </ul>
+  </section>
+
+  <section class="form-panel">
+    <mat-card class="card">
+      @if (busy()) {
+        <mat-progress-bar mode="indeterminate" class="busy" aria-label="Signing in"></mat-progress-bar>
+      }
+      <mat-card-content>
+        <img class="mark" src="mark.svg" alt="Seam Financials" width="48" height="48" />
+        <h1>Sign in</h1>
+        <p class="lead">Use your member number and your 6-digit PIN.</p>
+
+        @if (info()) {
+          <div class="note" role="status">
+            <mat-icon aria-hidden="true">info</mat-icon>
+            <p>{{ info() }}</p>
+          </div>
+        }
+        @if (error()) {
+          <div class="note error" role="alert">
+            <mat-icon aria-hidden="true">{{ locked() ? 'lock_clock' : 'error_outline' }}</mat-icon>
+            <p>
+              {{ error() }}
+              @if (locked()) {
+                <br />You can try again then, or visit your branch to unlock it now.
+              }
+            </p>
+          </div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <mat-form-field class="full-width">
+            <mat-label>Member number</mat-label>
+            <input
+              matInput
+              formControlName="memberNo"
+              autocomplete="username"
+              autocapitalize="characters"
+              spellcheck="false"
+              enterkeyhint="next"
+            />
+            <mat-icon matPrefix aria-hidden="true">badge</mat-icon>
+            <mat-hint>On your member card or passbook, for example M1001</mat-hint>
+            @if (form.controls.memberNo.hasError('required')) {
+              <mat-error>Enter your member number</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="full-width">
+            <mat-label>PIN</mat-label>
+            <input
+              matInput
+              formControlName="pin"
+              [type]="showPin() ? 'text' : 'password'"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="6"
+              autocomplete="current-password"
+              enterkeyhint="go"
+              (input)="digitsOnly()"
+            />
+            <mat-icon matPrefix aria-hidden="true">pin</mat-icon>
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              (click)="showPin.set(!showPin())"
+              [attr.aria-label]="showPin() ? 'Hide PIN' : 'Show PIN'"
+              [attr.aria-pressed]="showPin()"
+            >
+              <mat-icon>{{ showPin() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            @if (form.controls.pin.touched && form.controls.pin.invalid) {
+              <mat-error>Your PIN is 6 numbers</mat-error>
+            }
+          </mat-form-field>
+
+          <button mat-flat-button color="primary" type="submit" class="full-width big-button" [disabled]="busy()">
+            {{ busy() ? 'Signing in…' : 'Sign in' }}
+          </button>
+        </form>
+
+        <div class="help">
+          <mat-icon aria-hidden="true">help_outline</mat-icon>
+          <p>
+            <strong>Forgot your PIN?</strong> Visit your branch or call the office. They will give you a one-time PIN to
+            sign in and choose a new one.
+          </p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+    <p class="footer">Seam Financials · Member portal</p>
+  </section>
+</div>

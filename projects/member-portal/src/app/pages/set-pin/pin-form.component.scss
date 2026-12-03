@@ -1,0 +1,41 @@
+/**
+ * Copyright (c) Seamline Innovations Ltd. Seam Financials.
+ */
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--mp-text-muted);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mat-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+
+  li.ok {
+    color: var(--mp-text);
+
+    .mat-icon {
+      color: var(--mp-good);
+    }
+  }
+}

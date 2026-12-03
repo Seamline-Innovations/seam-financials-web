@@ -1,0 +1,154 @@
+/**
+ * Copyright (c) Seamline Innovations Ltd. Seam Financials.
+ */
+
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 100;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: var(--mp-surface);
+  color: var(--mp-text);
+
+  &:focus {
+    top: 8px;
+  }
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  gap: 8px;
+  height: 56px;
+  padding: 0 8px 0 16px;
+  box-shadow:
+    0 2px 4px -1px rgb(0 0 0 / 20%),
+    0 4px 5px 0 rgb(0 0 0 / 14%);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  margin-right: 16px;
+
+  img {
+    display: block;
+    height: 28px;
+    width: auto;
+  }
+}
+
+.top-nav {
+  display: none;
+  gap: 4px;
+
+  a {
+    color: inherit;
+    opacity: 0.85;
+
+    &.active {
+      opacity: 1;
+      background: rgb(255 255 255 / 16%);
+    }
+  }
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.account {
+  color: inherit;
+
+  .account-name {
+    display: none;
+  }
+}
+
+.main {
+  display: block;
+  padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  outline: none;
+}
+
+.bottom-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-around;
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  background: var(--mp-surface);
+  border-top: 1px solid var(--mp-border);
+
+  a {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    padding: 2px 0;
+    color: var(--mp-text-muted);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 30px;
+    border-radius: 15px;
+    transition: background-color 150ms ease;
+  }
+
+  a.active {
+    color: var(--mp-primary-text);
+
+    .pill {
+      background: var(--mp-primary-tonal);
+    }
+  }
+
+  a:focus-visible {
+    outline: 2px solid var(--mp-primary-text);
+    outline-offset: -2px;
+    border-radius: 8px;
+  }
+}
+
+@media (width >= 900px) {
+  .topbar {
+    height: 64px;
+    padding: 0 16px 0 24px;
+  }
+
+  .top-nav {
+    display: flex;
+  }
+
+  .account .account-name {
+    display: inline;
+    margin-left: 4px;
+  }
+
+  .main {
+    padding-bottom: 32px;
+  }
+
+  .bottom-nav {
+    display: none;
+  }
+}

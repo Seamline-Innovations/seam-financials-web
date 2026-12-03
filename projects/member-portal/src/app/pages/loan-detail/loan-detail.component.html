@@ -1,0 +1,151 @@
+<!-- Copyright (c) Seamline Innovations Ltd. Seam Financials. -->
+<div class="page wide">
+  <mifosx-page-head
+    [title]="loan.data()?.product || 'Loan'"
+    [subtitle]="loan.data() ? 'Loan ' + loan.data()!.accountNo : ''"
+    back="/loans"
+  ></mifosx-page-head>
+
+  @if (loan.loading() && !loan.data()) {
+    <mifosx-skeleton [rows]="3" label="Loading your loan"></mifosx-skeleton>
+  } @else if (loan.error()) {
+    <mat-card
+      ><mifosx-error title="We could not load this loan" [message]="loan.error()" (retry)="loan.load()"></mifosx-error
+    ></mat-card>
+  } @else if (loan.data(); as l) {
+    <div class="detail-grid">
+      <section class="summary" aria-label="Summary">
+        <mat-card>
+          <mat-card-content>
+            <div class="label">Left to pay</div>
+            <div class="big amount">{{ l.outstanding | kes }}</div>
+            <mat-progress-bar mode="determinate" [value]="repaid()" aria-hidden="true"></mat-progress-bar>
+            <div class="progress-text">
+              <span>{{ paidSoFar() | kes }} repaid</span>
+              <span>{{ repaid() }}% of {{ l.principal | kes }}</span>
+            </div>
+
+            <dl class="details facts">
+              @if (l.nextDueDate) {
+                <dt>Next payment</dt>
+                <dd>
+                  {{ l.nextDueAmount | kes }}<br />
+                  <span class="muted small"
+                    >{{ l.nextDueDate | day }} · {{ duePassed() ? 'was due ' : ''
+                    }}{{ l.nextDueDate | fromToday }}</span
+                  >
+                </dd>
+              }
+              <dt>Payments left</dt>
+              <dd>{{ instalmentsLeft() }}</dd>
+              <dt>Loan amount</dt>
+              <dd>{{ l.principal | kes }}</dd>
+            </dl>
+
+            @if (l.arrears > 0) {
+              <div class="note calm arrears" role="note">
+                <mat-icon aria-hidden="true">schedule</mat-icon>
+                <p>
+                  <strong class="amount">{{ l.arrears | kes }}</strong> is overdue{{
+                    l.daysInArrears > 0 ? ' by ' + l.daysInArrears + ' day' + (l.daysInArrears === 1 ? '' : 's') : ''
+                  }}. Paying it soon keeps your loan record good. If you are having trouble paying, talk to your branch.
+                </p>
+              </div>
+            }
+
+            <a
+              mat-flat-button
+              color="primary"
+              class="big-button full-width pay"
+              routerLink="/pay"
+              [queryParams]="{ target: 'loan', loanId: l.id }"
+            >
+              <mat-icon>phone_iphone</mat-icon>
+              Pay this loan
+            </a>
+          </mat-card-content>
+        </mat-card>
+      </section>
+
+      <section class="tabs" aria-label="Loan details">
+        <mat-card>
+          <mat-tab-group mat-stretch-tabs animationDuration="0ms">
+            <mat-tab label="Schedule">
+              <ul class="rows tab-body" aria-label="Repayment schedule">
+                @for (i of l.schedule; track i.n) {
+                  <li [class.past]="i.status === 'paid'">
+                    <div class="row-main">
+                      <span>
+                        <span class="muted">{{ i.n }}.</span> {{ i.dueDate | day }}
+                      </span>
+                      <span class="amount strong">{{ i.total | kes }}</span>
+                    </div>
+                    <div class="row-sub">
+                      <span>
+                        @if (i.status === 'paid' || !i.paid) {
+                          Loan {{ i.principal | kes }} · interest {{ i.interest | kes }}
+                        } @else {
+                          Paid {{ i.paid | kes }} of {{ i.total | kes }}
+                        }
+                      </span>
+                      <mifosx-instalment-chip [status]="i.status"></mifosx-instalment-chip>
+                    </div>
+                  </li>
+                } @empty {
+                  <li><mifosx-empty icon="event" title="No schedule yet"></mifosx-empty></li>
+                }
+              </ul>
+            </mat-tab>
+
+            <mat-tab label="Guarantors">
+              <div class="tab-body">
+                @if (l.guarantors.length) {
+                  <ul class="rows" aria-label="Guarantors">
+                    @for (g of l.guarantors; track g.memberNo) {
+                      <li>
+                        <div class="row-main">
+                          <span>{{ g.name }}</span>
+                          <span class="amount">{{ g.amount | kes }}</span>
+                        </div>
+                        <div class="row-sub">
+                          <span>Member {{ g.memberNo }}</span>
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <mifosx-empty icon="group" title="No guarantors on this loan"></mifosx-empty>
+                }
+              </div>
+            </mat-tab>
+
+            <mat-tab label="Payments">
+              <div class="tab-body">
+                @if (l.transactions.length) {
+                  <ul class="rows" aria-label="Payments and other transactions">
+                    @for (t of l.transactions; track $index) {
+                      <li>
+                        <div class="row-main">
+                          <span>{{ t.type }}</span>
+                          <span class="amount">{{ t.amount | kes }}</span>
+                        </div>
+                        <div class="row-sub">
+                          <span>{{ t.date | day }}</span>
+                          @if (t.reference) {
+                            <span class="ref">{{ t.reference }}</span>
+                          }
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <mifosx-empty icon="receipt_long" title="No payments yet"></mifosx-empty>
+                }
+              </div>
+            </mat-tab>
+          </mat-tab-group>
+        </mat-card>
+      </section>
+    </div>
+  }
+</div>

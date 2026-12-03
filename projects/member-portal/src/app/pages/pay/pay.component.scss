@@ -1,0 +1,99 @@
+/**
+ * Copyright (c) Seamline Innovations Ltd. Seam Financials.
+ */
+
+.card-title {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.choice-icon {
+  flex: none;
+  margin-right: 8px;
+  color: var(--mp-primary-text);
+}
+
+.amount-chips {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.shares-note {
+  margin: 0 0 12px;
+  color: var(--mp-text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.simulated {
+  margin-top: 8px;
+  color: var(--mp-text-muted);
+  font-size: 12px;
+}
+
+.other-phone {
+  margin-top: 12px;
+}
+
+.field-error {
+  display: block;
+  margin: 8px 0 0;
+  color: var(--mp-calm);
+  font-size: 13px;
+}
+
+.details {
+  margin-bottom: 16px;
+}
+
+.confirm-error {
+  margin-top: 12px;
+}
+
+.wait-bar {
+  margin-top: 16px;
+}
+
+.center {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 14px;
+}
+
+.receipt {
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: var(--mp-info-bg);
+  font-variant-numeric: tabular-nums;
+}
+
+.secondary {
+  justify-content: center;
+  margin-top: 4px;
+
+  > .mat-mdc-button-base {
+    flex: 0 1 auto;
+  }
+}
+
+.pulse {
+  animation: pay-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pay-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--mp-primary-tonal);
+  }
+
+  50% {
+    box-shadow: 0 0 0 12px var(--mp-primary-tonal);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}

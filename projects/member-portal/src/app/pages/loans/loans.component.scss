@@ -1,0 +1,21 @@
+/* stylelint-disable unit-allowed-list -- CSS Grid uses fractional tracks. */
+
+/**
+ * Copyright (c) Seamline Innovations Ltd. Seam Financials.
+ */
+
+.loans-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 24px;
+}
+
+.head-action {
+  flex: none;
+}
+
+@media (width >= 900px) {
+  .loans-grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}

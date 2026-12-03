@@ -48,6 +48,7 @@ const FILE_EXTENSIONS = {
 const EXCLUDE_PATTERNS = [
   // Seam Financials' own files (Seamline Innovations copyright, not Mifos Initiative).
   'src/app/seam/',
+  'projects/member-portal/',
   'seam/proxy.seam.conf.js',
   'node_modules',
   'dist',

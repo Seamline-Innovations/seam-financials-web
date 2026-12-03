@@ -1,0 +1,83 @@
+<!-- Copyright (c) Seamline Innovations Ltd. Seam Financials. -->
+<div class="page wide">
+  <mifosx-page-head [title]="title()" [subtitle]="subtitle()" back="/statements"></mifosx-page-head>
+
+  <div class="statement-grid">
+    <section class="side" aria-label="Period and totals">
+      <mat-chip-listbox class="presets" aria-label="Period" [hideSingleSelectionIndicator]="true">
+        @for (p of presets; track p.id) {
+          <mat-chip-option [selected]="preset() === p.id" (click)="choose(p.id)" [selectable]="preset() !== p.id">
+            {{ p.label }}
+          </mat-chip-option>
+        }
+      </mat-chip-listbox>
+      @if (statement.data(); as s) {
+        <mat-card>
+          <mat-card-content>
+            <p class="muted period">{{ range().from | day }} to {{ range().to | day }}</p>
+            <dl class="details totals">
+              <dt>Opening balance</dt>
+              <dd>{{ s.opening | kes }}</dd>
+              <dt>Money in</dt>
+              <dd class="credit">+{{ totals().in | kes }}</dd>
+              <dt>Money out</dt>
+              <dd>−{{ totals().out | kes }}</dd>
+            </dl>
+            <dl class="details totals closing">
+              <dt>Closing balance</dt>
+              <dd>{{ s.closing | kes }}</dd>
+            </dl>
+          </mat-card-content>
+        </mat-card>
+      } @else if (statement.loading()) {
+        <mifosx-skeleton [rows]="1" label="Loading totals"></mifosx-skeleton>
+      }
+    </section>
+
+    <section aria-label="Transactions">
+      @if (statement.loading() && statement.data()) {
+        <mat-progress-bar mode="indeterminate" class="loading-bar" aria-label="Updating"></mat-progress-bar>
+      }
+      @if (statement.error()) {
+        <mat-card
+          ><mifosx-error
+            title="We could not load this statement"
+            [message]="statement.error()"
+            (retry)="statement.load()"
+          ></mifosx-error
+        ></mat-card>
+      } @else if (!statement.data()) {
+        <mifosx-skeleton [rows]="3" label="Loading transactions"></mifosx-skeleton>
+      } @else if (statement.data(); as s) {
+        <mat-card class="lines-card">
+          @if (s.lines.length) {
+            <ul class="rows" aria-label="Transactions, newest last">
+              @for (l of s.lines; track $index) {
+                <li>
+                  <div class="row-main">
+                    <span class="line-desc">{{ l.description }}</span>
+                    @if (l.credit) {
+                      <span class="amount line-amount credit">+{{ l.credit | kes }}</span>
+                    } @else {
+                      <span class="amount line-amount">−{{ l.debit | kes }}</span>
+                    }
+                  </div>
+                  <div class="row-sub">
+                    <span>{{ l.date | day }}{{ l.reference ? ' · ' + l.reference : '' }}</span>
+                    <span class="amount">Balance {{ l.balance | kes }}</span>
+                  </div>
+                </li>
+              }
+            </ul>
+          } @else {
+            <mifosx-empty
+              icon="receipt_long"
+              title="No transactions in this period"
+              text="Choose a longer period to see more."
+            ></mifosx-empty>
+          }
+        </mat-card>
+      }
+    </section>
+  </div>
+</div>

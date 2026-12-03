@@ -1,0 +1,287 @@
+<!-- Copyright (c) Seamline Innovations Ltd. Seam Financials. -->
+<div class="page wide">
+  <mifosx-page-head
+    title="Request a loan"
+    subtitle="Five short steps. Your SACCO reviews every request."
+    back="/loans"
+  ></mifosx-page-head>
+
+  @if (created(); as c) {
+    <mat-card class="done">
+      <mat-card-content>
+        <div class="result" role="status">
+          <span class="result-icon"><mat-icon aria-hidden="true">check</mat-icon></span>
+          <h2>Application sent</h2>
+          <p>
+            Application number <strong>{{ c.accountNo }}</strong>
+          </p>
+          <p>
+            Your SACCO will review it. You can follow it under Loans, and the branch will contact you if they need
+            anything.
+          </p>
+        </div>
+        <div class="actions">
+          <a mat-stroked-button routerLink="/">Home</a>
+          <a mat-flat-button color="primary" routerLink="/loans">See my loans</a>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  } @else if (products.loading() && !products.data()) {
+    <mifosx-skeleton [rows]="2" label="Loading the loans you can request"></mifosx-skeleton>
+  } @else if (products.error()) {
+    <mat-card
+      ><mifosx-error
+        title="We could not load the loans"
+        [message]="products.error()"
+        (retry)="products.load()"
+      ></mifosx-error
+    ></mat-card>
+  } @else if (!products.data()?.length) {
+    <mat-card>
+      <mifosx-empty
+        icon="request_quote"
+        title="No loans to request online right now"
+        text="Visit your branch to talk about a loan."
+      ></mifosx-empty>
+    </mat-card>
+  } @else {
+    <mat-card class="stepper-card">
+      <mat-stepper [linear]="true" [orientation]="vertical() ? 'vertical' : 'horizontal'" #stepper>
+        <!-- 1. Product -->
+        <mat-step [stepControl]="productForm" label="Loan">
+          <form [formGroup]="productForm" class="step">
+            <p class="step-lead" id="product-title">Which loan would you like?</p>
+            <mat-radio-group formControlName="product" class="choices" aria-labelledby="product-title">
+              @for (p of products.data(); track p.shortName) {
+                <mat-radio-button
+                  class="choice"
+                  [class.selected]="productForm.controls.product.value === p.shortName"
+                  [value]="p.shortName"
+                  [disabled]="!available(p)"
+                  (change)="chooseProduct(p)"
+                >
+                  <span class="choice-body">
+                    <span class="choice-title">{{ p.name }}</span>
+                    @if (available(p)) {
+                      <span class="choice-text">
+                        Up to <strong>{{ p.maxAmount | kes }}</strong> · {{ p.rate }}% a year · up to
+                        {{ p.maxTermMonths }}
+                        months
+                      </span>
+                      <span class="choice-text">
+                        {{
+                          p.minGuarantors
+                            ? p.minGuarantors + (p.minGuarantors === 1 ? ' guarantor' : ' guarantors') + ' needed'
+                            : 'No guarantors needed'
+                        }}
+                      </span>
+                    } @else {
+                      <span class="choice-text">Not available to you now: your limit is {{ p.maxAmount | kes }}.</span>
+                    }
+                  </span>
+                </mat-radio-button>
+              }
+            </mat-radio-group>
+            <div class="step-actions">
+              <button mat-flat-button color="primary" matStepperNext type="button" [disabled]="productForm.invalid">
+                Next
+              </button>
+            </div>
+          </form>
+        </mat-step>
+
+        <!-- 2. Amount and term -->
+        <mat-step [stepControl]="amountForm" label="Amount">
+          <form [formGroup]="amountForm" class="step">
+            @if (product(); as p) {
+              <p class="step-lead">How much, and over how long?</p>
+              <mat-form-field class="full-width">
+                <mat-label>Amount</mat-label>
+                <span matTextPrefix>KES&nbsp;</span>
+                <input
+                  matInput
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  [max]="p.maxAmount"
+                  formControlName="amount"
+                />
+                <mat-hint>
+                  @if (p.minAmount) {
+                    From {{ p.minAmount | kes }} up to {{ p.maxAmount | kes }}
+                  } @else {
+                    You can borrow up to {{ p.maxAmount | kes }}
+                  }
+                </mat-hint>
+                @if (amountForm.controls.amount.hasError('overMax')) {
+                  <mat-error>Your maximum for this loan is {{ p.maxAmount | kes }}</mat-error>
+                } @else if (amountForm.controls.amount.hasError('underMin')) {
+                  <mat-error>The smallest amount for this loan is {{ p.minAmount | kes }}</mat-error>
+                } @else {
+                  <mat-error>Enter the amount you need</mat-error>
+                }
+              </mat-form-field>
+              <mat-form-field class="full-width">
+                <mat-label>Repay over</mat-label>
+                <mat-select formControlName="term">
+                  @for (t of terms(); track t) {
+                    <mat-option [value]="t">{{ t }} {{ t === 1 ? 'month' : 'months' }}</mat-option>
+                  }
+                </mat-select>
+                <mat-error>Choose how many months</mat-error>
+              </mat-form-field>
+              @if (estimate(); as e) {
+                <div class="estimate" aria-live="polite">
+                  <div class="estimate-label">Estimated monthly payment</div>
+                  <div class="estimate-amount">About {{ e.monthly | kes }}</div>
+                  <div class="estimate-note">
+                    About {{ e.total | kes }} in all, at {{ p.rate }}% a year on the reducing balance. This is an
+                    estimate: your SACCO confirms the final amount.
+                  </div>
+                </div>
+              }
+            }
+            <div class="step-actions">
+              <button mat-button matStepperPrevious type="button">Back</button>
+              <button mat-flat-button color="primary" matStepperNext type="button" [disabled]="amountForm.invalid">
+                Next
+              </button>
+            </div>
+          </form>
+        </mat-step>
+
+        <!-- 3. Purpose -->
+        <mat-step [stepControl]="purposeForm" label="Purpose">
+          <form [formGroup]="purposeForm" class="step">
+            <p class="step-lead" id="purpose-title">What is the loan for?</p>
+            <mat-chip-listbox aria-labelledby="purpose-title" class="purposes">
+              @for (p of purposes; track p) {
+                <mat-chip-option [selected]="purposeForm.controls.purpose.value === p" (click)="choosePurpose(p)">{{
+                  p
+                }}</mat-chip-option>
+              }
+            </mat-chip-listbox>
+            <mat-form-field class="full-width">
+              <mat-label>Tell us more (optional)</mat-label>
+              <textarea matInput formControlName="details" rows="2" maxlength="200"></textarea>
+              <mat-hint align="end">{{ purposeForm.controls.details.value.length }}/200</mat-hint>
+            </mat-form-field>
+            <div class="step-actions">
+              <button mat-button matStepperPrevious type="button">Back</button>
+              <button mat-flat-button color="primary" matStepperNext type="button" [disabled]="purposeForm.invalid">
+                Next
+              </button>
+            </div>
+          </form>
+        </mat-step>
+
+        <!-- 4. Guarantors -->
+        <mat-step [stepControl]="guarantorForm" label="Guarantors">
+          <form [formGroup]="guarantorForm" class="step">
+            <p class="step-lead">
+              @if (product()?.minGuarantors) {
+                Add at least {{ product()?.minGuarantors }}
+                {{ product()?.minGuarantors === 1 ? 'guarantor' : 'guarantors' }}: their member numbers.
+              } @else {
+                Guarantors (optional): their member numbers.
+              }
+            </p>
+            <div formArrayName="numbers" class="guarantors">
+              @for (c of numbers.controls; track c; let i = $index) {
+                <div class="guarantor-row">
+                  <mat-form-field class="grow">
+                    <mat-label>Guarantor {{ i + 1 }} member number</mat-label>
+                    <input
+                      matInput
+                      [formControlName]="i"
+                      autocapitalize="characters"
+                      spellcheck="false"
+                      (input)="upper(i)"
+                    />
+                    <mat-icon matPrefix aria-hidden="true">person</mat-icon>
+                    <mat-error>Enter a member number such as M1002</mat-error>
+                  </mat-form-field>
+                  @if (numbers.length > (product()?.minGuarantors || 0)) {
+                    <button
+                      mat-icon-button
+                      type="button"
+                      (click)="removeGuarantor(i)"
+                      [attr.aria-label]="'Remove guarantor ' + (i + 1)"
+                    >
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+            @if (numbers.hasError('own')) {
+              <p class="field-error" role="alert">You cannot guarantee your own loan. Use another member's number.</p>
+            }
+            @if (numbers.hasError('duplicate')) {
+              <p class="field-error" role="alert">Each guarantor can be added only once.</p>
+            }
+            <button mat-button type="button" (click)="addGuarantor()" class="add">
+              <mat-icon>person_add</mat-icon>
+              Add another guarantor
+            </button>
+            <div class="note">
+              <mat-icon aria-hidden="true">info</mat-icon>
+              <p>
+                Ask them first. Each guarantor needs deposits with the SACCO, and the loan is shared equally between
+                your guarantors. Your SACCO confirms with them.
+              </p>
+            </div>
+            <div class="step-actions">
+              <button mat-button matStepperPrevious type="button">Back</button>
+              <button mat-flat-button color="primary" matStepperNext type="button" [disabled]="guarantorForm.invalid">
+                Next
+              </button>
+            </div>
+          </form>
+        </mat-step>
+
+        <!-- 5. Review -->
+        <mat-step label="Review">
+          <div class="step">
+            <p class="step-lead">Check your request</p>
+            <dl class="details review">
+              <dt>Loan</dt>
+              <dd>{{ product()?.name }}</dd>
+              <dt>Amount</dt>
+              <dd>{{ amountForm.controls.amount.value | kes }}</dd>
+              <dt>Repay over</dt>
+              <dd>{{ amountForm.controls.term.value }} months</dd>
+              @if (estimate(); as e) {
+                <dt>About a month</dt>
+                <dd>{{ e.monthly | kes }} (estimate)</dd>
+              }
+              <dt>Purpose</dt>
+              <dd>{{ purposeText() }}</dd>
+              <dt>Guarantors</dt>
+              <dd>{{ guarantorList().length ? guarantorList().join(', ') : 'None' }}</dd>
+            </dl>
+            @if (sendError()) {
+              <div class="note error" role="alert">
+                <mat-icon aria-hidden="true">error_outline</mat-icon>
+                <p>{{ sendError() }}</p>
+              </div>
+            }
+            <div class="step-actions">
+              <button mat-button matStepperPrevious type="button">Back</button>
+              <button mat-flat-button color="primary" type="button" (click)="submit()" [disabled]="sending()">
+                {{ sending() ? 'Sending…' : 'Send my request' }}
+              </button>
+            </div>
+          </div>
+        </mat-step>
+      </mat-stepper>
+    </mat-card>
+  }
+
+  @if (pending.data()?.length) {
+    <section aria-labelledby="pending-title" class="pending">
+      <h2 class="section-title" id="pending-title">Your applications</h2>
+      <mifosx-pending-loans [loans]="pending.data()!"></mifosx-pending-loans>
+    </section>
+  }
+</div>

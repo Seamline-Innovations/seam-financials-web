@@ -1,0 +1,166 @@
+/**
+ * Copyright (c) Seamline Innovations Ltd. Seam Financials.
+ */
+
+.sign-in {
+  min-height: 100vh;
+}
+
+.brand-panel {
+  padding: 28px 24px 72px;
+  background: linear-gradient(135deg, #9a2283 0%, #5a0f4b 100%);
+  color: #fff;
+
+  .logo {
+    display: block;
+    width: 190px;
+    height: auto;
+  }
+
+  .tagline {
+    margin: 12px 0 0;
+    font-size: 16px;
+    opacity: 0.92;
+  }
+
+  .benefits {
+    display: none;
+  }
+}
+
+.form-panel {
+  box-sizing: border-box;
+  max-width: 440px;
+  margin: -48px auto 0;
+  padding: 0 16px 24px;
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+}
+
+.busy {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.mark {
+  display: none;
+}
+
+h1 {
+  margin: 8px 0 4px;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.lead {
+  margin: 0 0 16px;
+  color: var(--mp-text-muted);
+}
+
+.note {
+  margin-bottom: 16px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.help {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mp-border);
+  color: var(--mp-text-muted);
+  font-size: 14px;
+  line-height: 1.45;
+
+  .mat-icon {
+    flex: none;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  strong {
+    color: var(--mp-text);
+  }
+}
+
+.footer {
+  margin: 16px 0 0;
+  text-align: center;
+  color: var(--mp-text-muted);
+  font-size: 12px;
+}
+
+@media (width >= 900px) {
+  .sign-in {
+    display: flex;
+  }
+
+  .brand-panel {
+    display: flex;
+    flex: 0 0 44%;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 48px 64px;
+
+    .logo {
+      width: 280px;
+    }
+
+    .tagline {
+      margin-top: 20px;
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    .benefits {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 32px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 16px;
+
+      li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .mat-icon {
+        color: #f59a7f;
+      }
+    }
+  }
+
+  .form-panel {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 48px 24px;
+  }
+
+  .mark {
+    display: block;
+  }
+
+  .card mat-card-content {
+    padding: 24px 32px 28px;
+  }
+}

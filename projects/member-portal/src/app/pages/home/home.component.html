@@ -1,0 +1,108 @@
+<!-- Copyright (c) Seamline Innovations Ltd. Seam Financials. -->
+<div class="page wide">
+  <header class="hello">
+    <h1>{{ hello }}</h1>
+    @if (summary(); as s) {
+      <p class="muted">Your balances as of {{ s.asOf | day }}</p>
+    }
+  </header>
+
+  <div class="home-grid">
+    <section class="actions-area" aria-label="What would you like to do?">
+      <a mat-flat-button color="primary" routerLink="/pay" class="big-button pay-button">
+        <mat-icon>phone_iphone</mat-icon>
+        Pay with M-Pesa
+      </a>
+      <nav class="quick" aria-label="Quick actions">
+        @for (q of quick; track q.path) {
+          <a [routerLink]="q.path" class="quick-item">
+            <span class="quick-icon"
+              ><mat-icon aria-hidden="true">{{ q.icon }}</mat-icon></span
+            >
+            <span class="quick-label">{{ q.label }}</span>
+          </a>
+        }
+      </nav>
+    </section>
+
+    @if (!summary() && store.loading()) {
+      <section class="money" aria-label="Your money">
+        <h2 class="section-title">Your money</h2>
+        <mifosx-skeleton [rows]="3" label="Loading your balances"></mifosx-skeleton>
+      </section>
+      <section class="loans" aria-label="Your loans">
+        <h2 class="section-title">Your loans</h2>
+        <mifosx-skeleton [rows]="1" label="Loading your loans"></mifosx-skeleton>
+      </section>
+    } @else if (!summary() && store.error()) {
+      <section class="money">
+        <mat-card>
+          <mifosx-error
+            title="We could not load your balances"
+            [message]="store.error()"
+            (retry)="store.load(true)"
+          ></mifosx-error>
+        </mat-card>
+      </section>
+    } @else if (summary(); as s) {
+      <section class="money" aria-labelledby="money-title">
+        <h2 class="section-title" id="money-title">Your money</h2>
+        <div class="stack">
+          @if (s.deposits) {
+            <mifosx-balance-card [account]="s.deposits" kind="deposits"></mifosx-balance-card>
+          }
+          @for (a of s.savings; track a.id) {
+            <mifosx-balance-card [account]="a" kind="savings"></mifosx-balance-card>
+          }
+          @if (s.shares) {
+            <mifosx-shares-card [shares]="s.shares"></mifosx-shares-card>
+          }
+          @if (!s.deposits && !s.savings.length && !s.shares) {
+            <mat-card>
+              <mifosx-empty
+                icon="savings"
+                title="No accounts yet"
+                text="Your deposits, savings and shares will show here once your SACCO opens them."
+              ></mifosx-empty>
+            </mat-card>
+          }
+        </div>
+      </section>
+
+      <section class="loans" aria-labelledby="loans-title">
+        <h2 class="section-title" id="loans-title">Your loans</h2>
+        <div class="stack">
+          @for (l of s.loans; track l.id) {
+            <mifosx-loan-card [loan]="l"></mifosx-loan-card>
+          } @empty {
+            <mat-card>
+              <mifosx-empty
+                icon="account_balance"
+                title="You have no loans"
+                text="Need one? See how much you can borrow."
+              >
+                <a mat-stroked-button routerLink="/loans/request">Request a loan</a>
+              </mifosx-empty>
+            </mat-card>
+          }
+
+          @if (s.guaranteesGiven.length) {
+            <a class="card-link" routerLink="/guarantees">
+              <mat-card>
+                <mat-card-content class="guarantee-line">
+                  <mat-icon aria-hidden="true">handshake</mat-icon>
+                  <span>
+                    You guarantee {{ s.guaranteesGiven.length }}
+                    {{ s.guaranteesGiven.length === 1 ? 'loan' : 'loans' }} ·
+                    <strong class="amount">{{ guaranteeTotal() | kes }}</strong>
+                  </span>
+                  <mat-icon class="chevron" aria-hidden="true">chevron_right</mat-icon>
+                </mat-card-content>
+              </mat-card>
+            </a>
+          }
+        </div>
+      </section>
+    }
+  </div>
+</div>
